@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --canvas: #ECECE7;
+  --surface: #F6F6F2;
+  --inset: #E3E3DC;
+  --terminal: #181816;
+  --terminal-ink: #F6F6F2;
+  --terminal-border: rgba(246, 246, 242, 0.22);
+  --ink: #141413;
+  --muted: #5C5C57;
+  --frame: #141413;
+  --shadow-ink: #141413;
+  --signal: #FF4D00;
+  --teal: #0D9488;
+  --amber: #D97706;
+  --red: #DC2626;
+  --on-accent: #141413;
+  --grid-dot: rgba(20, 20, 19, 0.14);
+}
+
+html.dark {
+  color-scheme: dark;
+  --canvas: #121211;
+  --surface: #1B1B19;
+  --inset: #252522;
+  --terminal: #0B0B0A;
+  --terminal-ink: #F2F2EC;
+  --terminal-border: rgba(242, 242, 236, 0.2);
+  --ink: #F2F2EC;
+  --muted: #A6A69C;
+  --frame: #3E3E39;
+  --shadow-ink: #050504;
+  --signal: #FF4D00;
+  --teal: #14B8A6;
+  --amber: #F59E0B;
+  --red: #DC2626;
+  --on-accent: #141413;
+  --grid-dot: rgba(242, 242, 236, 0.1);
+}
+
+@theme inline {
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-inset: var(--inset);
+  --color-terminal: var(--terminal);
+  --color-terminal-ink: var(--terminal-ink);
+  --color-terminal-border: var(--terminal-border);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-frame: var(--frame);
+  --color-on-accent: var(--on-accent);
+  --color-signal: var(--signal);
+  --color-teal: var(--teal);
+  --color-amber: var(--amber);
+  --color-red: var(--red);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+    background-size: 20px 20px;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--signal);
+    color: var(--on-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ink) var(--inset);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--inset);
+    border-left: 1.5px solid var(--frame);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--ink);
+    border: 2px solid var(--inset);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--signal);
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shadow-tactile-xs {
+    box-shadow: 1px 1px 0px var(--shadow-ink);
+  }
+
+  .shadow-tactile-sm {
+    box-shadow: 2px 2px 0px var(--shadow-ink);
+  }
+
+  .shadow-tactile {
+    box-shadow: 3px 3px 0px var(--shadow-ink);
+  }
+
+  .shadow-tactile-md {
+    box-shadow: 4px 4px 0px var(--shadow-ink);
+  }
+
+  .shadow-tactile-none {
+    box-shadow: none;
+  }
+}
