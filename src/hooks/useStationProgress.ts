@@ -4,6 +4,7 @@ import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { StationId } from "@/content/types";
 
 const STATION_IDS: readonly StationId[] = [
+  "intro",
   "tokens",
   "attention",
   "temperature",
@@ -16,6 +17,7 @@ const PROGRESS_STORAGE_KEY = "aienglab-station-progress";
 const PROGRESS_CHANGE_EVENT = "aienglab-station-progress-change";
 
 const DEFAULT_PROGRESS: Record<StationId, boolean> = {
+  intro: false,
   tokens: false,
   attention: false,
   temperature: false,
@@ -30,6 +32,7 @@ let memoryFallbackProgress: Record<StationId, boolean> = DEFAULT_PROGRESS;
 
 function isStationId(value: unknown): value is StationId {
   return (
+    value === "intro" ||
     value === "tokens" ||
     value === "attention" ||
     value === "temperature" ||
@@ -43,6 +46,7 @@ function createProgressRecord(
   partial?: Partial<Record<StationId, boolean>>
 ): Record<StationId, boolean> {
   return {
+    intro: Boolean(partial?.intro),
     tokens: Boolean(partial?.tokens),
     attention: Boolean(partial?.attention),
     temperature: Boolean(partial?.temperature),
@@ -74,6 +78,7 @@ function parseProgress(raw: string): Record<StationId, boolean> {
     if (typeof parsed === "object" && parsed !== null) {
       const record = parsed as Record<string, unknown>;
       return {
+        intro: record.intro === true,
         tokens: record.tokens === true,
         attention: record.attention === true,
         temperature: record.temperature === true,

@@ -14,16 +14,18 @@ import type { SemanticClusterId } from "@/core/tokenizer";
 export type Locale = "es" | "en";
 
 export type StationId =
+  | "intro"
   | "tokens"
-  | "attention"
   | "temperature"
+  | "attention"
   | "rag"
   | "agent"
   | "production";
 
-export type StationIndex = "01" | "02" | "03" | "04" | "05" | "06";
+export type StationIndex = "01" | "02" | "03" | "04" | "05" | "06" | "07";
 
 export type LabSlug =
+  | "what-is-ai"
   | "tokens-embeddings"
   | "transformer-attention"
   | "temperature-softmax"
@@ -159,6 +161,8 @@ export interface UiDictionary {
     statusLabel: string;
     progressLabel: string;
     localeToggleAria: string;
+    localeMenuLabel: string;
+    locales: Record<Locale, { code: string; name: string }>;
     mobileNavLabel: string;
     themeToDarkAria: string;
     themeToLightAria: string;
@@ -265,6 +269,29 @@ export interface UiDictionary {
     invalidEmailLabel: string;
     subscriberCountLabel: string;
     backendHint: string;
+  };
+  stationIntro: {
+    index: StationIndex;
+    tag: string;
+    title: string;
+    subtitle: string;
+    explanation: string;
+    promptLabel: string;
+    samplePrompt: string;
+    steps: readonly {
+      id: string;
+      badge: string;
+      title: string;
+      myth: string;
+      reality: string;
+      visualOutput: string;
+    }[];
+    stackTitle: string;
+    stackItems: readonly {
+      step: string;
+      label: string;
+      detail: string;
+    }[];
   };
   station01: {
     index: StationIndex;

@@ -18,12 +18,12 @@ const jetbrainsMono = JetBrains_Mono({
 
 const SITE_URL = "https://aienglab.vercel.app";
 const SITE_DESCRIPTION =
-  "Laboratorio interactivo de ingenieria de IA: explora tokenizacion, temperatura softmax, pipelines RAG, loops de agentes con herramientas y guardrails de produccion en tiempo real. / Interactive AI engineering lab covering tokenization, softmax temperature, RAG retrieval, agent tool loops, and production guardrails.";
+  "Conviértete en AI Engineer dominando cómo funcionan los LLMs, tokens, probabilidad, atención, RAG híbrido, agentes y guardrails de producción con simuladores interactivos. / Become an AI Engineer by mastering LLMs, tokenization, softmax sampling, attention, hybrid RAG search, tool-calling agents, and production guardrails interactively.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Laboratorio Ingeniero de IA | AI Engineer Laboratory",
+    default: "Laboratorio Ingeniero de IA — De Cero a AI Engineer | AI Engineer Laboratory",
     template: "%s | AI Engineer Laboratory",
   },
   description: SITE_DESCRIPTION,
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     canonical: SITE_URL,
   },
   openGraph: {
-    title: "Laboratorio Ingeniero de IA | AI Engineer Laboratory",
+    title: "Laboratorio Ingeniero de IA — De Cero a AI Engineer | AI Engineer Laboratory",
     description: SITE_DESCRIPTION,
     url: SITE_URL,
     siteName: "AI Engineer Laboratory",
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Laboratorio Ingeniero de IA | AI Engineer Laboratory",
+    title: "Laboratorio Ingeniero de IA — De Cero a AI Engineer | AI Engineer Laboratory",
     description: SITE_DESCRIPTION,
   },
   robots: {

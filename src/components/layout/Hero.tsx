@@ -53,7 +53,7 @@ export function Hero({
         {dictionary.hero.subtitle}
       </p>
 
-      <div className="mt-6 flex flex-wrap items-center gap-3">
+      <div className="mt-6 flex flex-wrap items-center gap-4">
         <Link
           href={`/labs/${currentLab.slug}`}
           className="inline-flex min-h-[48px] max-w-full items-center justify-center gap-2.5 border-[1.5px] border-frame bg-signal px-5 py-2.5 font-sans text-base font-semibold tracking-tight text-on-accent shadow-tactile transition-[transform,box-shadow,background-color] duration-100 ease-out hover:-translate-y-0.5 hover:bg-[#FF5E1A] hover:shadow-tactile-md active:translate-x-[2px] active:translate-y-[2px] active:shadow-none motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal"
@@ -68,11 +68,11 @@ export function Hero({
 
         <a
           href="#curriculum"
-          className="inline-flex min-h-[48px] max-w-full items-center justify-center gap-2 border-[1.5px] border-frame bg-surface px-4 py-2.5 font-sans text-sm font-semibold tracking-tight text-ink shadow-tactile transition-[transform,box-shadow,background-color] duration-100 ease-out hover:-translate-y-0.5 hover:bg-canvas hover:shadow-tactile-md active:translate-x-[2px] active:translate-y-[2px] active:shadow-none motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal"
+          className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4 transition-colors hover:text-signal motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal"
         >
           <span>{dictionary.curriculum.title}</span>
           <ArrowDown
-            className="h-4 w-4 shrink-0 text-muted"
+            className="h-3.5 w-3.5 shrink-0"
             strokeWidth={1.75}
             aria-hidden="true"
           />

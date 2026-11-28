@@ -604,7 +604,7 @@ export function CurriculumHub(): ReactElement {
                   {proModules.map((moduleItem, index) => (
                     <RoadmapTimelineNode
                       key={moduleItem.id}
-                      stepNumber={String(7 + index).padStart(2, "0")}
+                      stepNumber={String(LIVE_LABS.length + 1 + index).padStart(2, "0")}
                       moduleItem={moduleItem}
                       locale={locale}
                       dictionary={dictionary}
@@ -635,7 +635,9 @@ export function CurriculumHub(): ReactElement {
                   {cloudModules.map((moduleItem, index) => (
                     <RoadmapTimelineNode
                       key={moduleItem.id}
-                      stepNumber={String(9 + index).padStart(2, "0")}
+                      stepNumber={String(
+                        LIVE_LABS.length + proModules.length + 1 + index
+                      ).padStart(2, "0")}
                       moduleItem={moduleItem}
                       locale={locale}
                       dictionary={dictionary}

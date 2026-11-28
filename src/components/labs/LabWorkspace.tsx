@@ -20,6 +20,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { StationAgent } from "@/components/stations/StationAgent";
 import { StationAttention } from "@/components/stations/StationAttention";
+import { StationIntro } from "@/components/stations/StationIntro";
 import { StationProduction } from "@/components/stations/StationProduction";
 import { StationRag } from "@/components/stations/StationRag";
 import { StationTemperature } from "@/components/stations/StationTemperature";
@@ -27,7 +28,11 @@ import { StationTokens } from "@/components/stations/StationTokens";
 import { HardwareCard } from "@/components/ui/HardwareCard";
 import { StatusLed } from "@/components/ui/StatusLed";
 import { TermTooltip } from "@/components/ui/TermTooltip";
-import { CURRICULUM_TRACKS, getAdjacentLabs } from "@/content/labs-registry";
+import {
+  CURRICULUM_TRACKS,
+  LIVE_LABS,
+  getAdjacentLabs,
+} from "@/content/labs-registry";
 import type { LabMetadata, LabTier, StationId } from "@/content/types";
 import { useLanguage } from "@/context/LanguageContext";
 import { useStationProgress } from "@/hooks/useStationProgress";
@@ -53,6 +58,14 @@ function renderStationById(
   markExplored: (id: StationId) => void
 ): ReactElement {
   switch (stationId) {
+    case "intro":
+      return (
+        <StationIntro
+          isExplored={isExplored}
+          markExplored={markExplored}
+          embedded
+        />
+      );
     case "tokens":
       return (
         <StationTokens
@@ -175,7 +188,7 @@ export function LabWorkspace({ lab }: LabWorkspaceProps): ReactElement {
 
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex min-h-[34px] items-center border-[1.5px] border-frame bg-surface px-3 py-1 font-mono text-[11px] font-semibold text-ink tabular-nums shadow-tactile-sm">
-              {`Lab ${lab.index} ${dictionary.labShell.labCountOf} 06 · ~${lab.estimatedMinutes} ${dictionary.curriculum.minutesSuffix}`}
+              {`Lab ${lab.index} ${dictionary.labShell.labCountOf} ${String(LIVE_LABS.length).padStart(2, "0")} · ~${lab.estimatedMinutes} ${dictionary.curriculum.minutesSuffix}`}
             </span>
 
             {isLabExplored ? (

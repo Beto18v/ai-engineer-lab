@@ -2,9 +2,9 @@ import type { UiDictionary } from "@/content/types";
 
 export const en: UiDictionary = {
   meta: {
-    title: "AI Engineer Laboratory | Laboratorio Ingeniero de IA",
+    title: "AI Engineer Laboratory — Zero to Production AI Engineer",
     description:
-      "Interactive AI engineering lab covering tokenization, Q/K/V self-attention, softmax sampling temperature, hybrid RAG search, tool-calling agent loops, and production guardrails in real time.",
+      "Become an AI Engineer by mastering LLMs, tokenization, softmax sampling, attention, hybrid RAG search, tool-calling agents, and production guardrails interactively.",
   },
   header: {
     brandName: "AI Engineer Laboratory",
@@ -12,72 +12,83 @@ export const en: UiDictionary = {
     statusLabel: "SYS.STATUS: ONLINE",
     progressLabel: "EXPLORED",
     localeToggleAria: "Switch language between Spanish and English",
+    localeMenuLabel: "Language",
+    locales: {
+      es: { code: "ES", name: "Español" },
+      en: { code: "EN", name: "English" },
+    },
     mobileNavLabel: "Laboratory station navigation",
     themeToDarkAria: "Switch to dark mode",
     themeToLightAria: "Switch to light mode",
     themeDarkLabel: "Dark",
     themeLightLabel: "Light",
     navItems: [
-      { label: "Timeline", href: "/#curriculum" },
-      { label: "Foundations", href: "/#stage-1" },
+      { label: "AI Engineer Path", href: "/#curriculum" },
       { label: "Cloud & Pro", href: "/#cloud" },
       { label: "Newsletter", href: "/#newsletter" },
     ],
     stations: [
       {
-        id: "tokens",
+        id: "intro",
         index: "01",
+        shortLabel: "What is AI",
+        title: "What AI actually is and how it works",
+      },
+      {
+        id: "tokens",
+        index: "02",
         shortLabel: "Tokens",
         title: "How AI turns words into numbers",
       },
       {
         id: "temperature",
-        index: "02",
+        index: "03",
         shortLabel: "Probability",
         title: "How AI picks the next word",
       },
       {
         id: "attention",
-        index: "03",
+        index: "04",
         shortLabel: "Attention",
         title: "How AI understands context (Attention)",
       },
       {
         id: "rag",
-        index: "04",
+        index: "05",
         shortLabel: "Search & RAG",
         title: "Why AI hallucinates and how RAG helps",
       },
       {
         id: "agent",
-        index: "05",
+        index: "06",
         shortLabel: "Agents",
         title: "How AI goes from chatting to using tools",
       },
       {
         id: "production",
-        index: "06",
+        index: "07",
         shortLabel: "Guardrails",
         title: "How to protect AI facing real users",
       },
     ],
   },
   hero: {
-    badge: "LAB.SPEC // v2.0 — 100% BROWSER-NATIVE",
-    title: "AI is not magic. It is linear algebra, search, and systems engineering.",
+    badge: "HANDS-ON TRACK // ZERO TO AI ENGINEER",
+    title: "Learn to build real AI systems and become an AI Engineer.",
     subtitle:
-      "Start from zero and discover step by step how AI works under the hood: how it turns words into numbers, picks the next word, understands context, searches real documents, uses tools, and stays safe in production.",
-    primaryCta: "Start at Lab 01",
+      "The hands-on path from zero to production: master how models work, RAG search, agents, and cloud architecture — zero hype, testing real engineering in your browser.",
+    primaryCta: "Start AI Engineer Path",
     continueCtaPrefix: "Continue at",
     secondaryHint: "Zero API keys or servers. Deterministic 60fps simulation.",
-    sequenceLabel: "LAB SEQUENCE // 01 -> 06",
+    sequenceLabel: "LAB SEQUENCE // 01 -> 07",
     sequenceNodes: [
-      "01 Tokens",
-      "02 Probability",
-      "03 Attention",
-      "04 Search & RAG",
-      "05 Agents",
-      "06 Guardrails",
+      "01 What is AI",
+      "02 Tokens",
+      "03 Probability",
+      "04 Attention",
+      "05 Search & RAG",
+      "06 Agents",
+      "07 Guardrails",
     ],
     flowTitle: "LEARNING PATH // FROM FUNDAMENTALS TO PRODUCTION",
     flowSteps: [
@@ -145,7 +156,7 @@ export const en: UiDictionary = {
       },
     ],
     metricsStrip: [
-      { label: "LIVE MODULES", value: "06 LABS" },
+      { label: "LIVE MODULES", value: "07 LABS" },
       { label: "RUNTIME", value: "CLIENT-SIDE" },
       { label: "SIM LATENCY", value: "< 1.0 MS" },
       { label: "LOCALE", value: "ES / EN" },
@@ -163,9 +174,9 @@ export const en: UiDictionary = {
   },
   curriculum: {
     eyebrow: "AI ENGINEERING CURRICULUM // 04 TRACKS",
-    title: "Interactive Labs & Production Roadmap",
+    title: "Complete Path: Zero to AI Engineer",
     subtitle:
-      "Every lab starts with an explanation in simple words, lets you experiment live with the real mechanism, and shows how to turn it into production code.",
+      "Everything you need to master in order to design, build, and scale artificial intelligence systems in production.",
     openLabCta: "Open Lab",
     exploredBadge: "Explored",
     pendingBadge: "Pending",
@@ -256,9 +267,74 @@ export const en: UiDictionary = {
     subscriberCountLabel: "readers subscribed",
     backendHint: "New lab release alerts only. No marketing noise.",
   },
-  station01: {
+  stationIntro: {
     index: "01",
-    tag: "01 // TOKENS & EMBEDDINGS",
+    tag: "01 // AI FUNDAMENTALS",
+    title: "What AI actually is and how it works",
+    subtitle: "It does not think or search Google: it turns your message into numbers and predicts word by word",
+    explanation:
+      "Let's trace what happens when you message an AI. Step through these 3 stages to contrast common myths against what actually runs in code.",
+    promptLabel: "Let's trace what happens when you message an AI:",
+    samplePrompt: "What is the return policy for international orders?",
+    steps: [
+      {
+        id: "myth-vs-reality",
+        badge: "01",
+        title: "Myth vs Reality",
+        myth: "The AI reads the question, understands its meaning like a human, and looks up the right answer in a hidden memory or on the internet.",
+        reality:
+          "The program slices your sentence into a list of numbers (tokens), runs them through math layers, and computes which word is most likely to come next.",
+        visualOutput:
+          "\"What is the return...\" -> [2061, 318, 262, 1441, ...] -> matrix math",
+      },
+      {
+        id: "step-prediction",
+        badge: "02",
+        title: "Step-by-step prediction",
+        myth: "It generates the entire reply in one shot because it already knows the final answer before typing the first word.",
+        reality:
+          "It predicts one single token at a time. It picks a likely word, appends it to the prompt, and re-runs the entire calculation for the next word.",
+        visualOutput:
+          "Step 1: \"For\" (64%) -> Step 2: \"international\" (79%) -> Step 3: \"orders\" (86%)",
+      },
+      {
+        id: "full-architecture",
+        badge: "03",
+        title: "Full architecture",
+        myth: "A standalone language model is enough to serve real customers with exact facts and zero security risks.",
+        reality:
+          "In production, the LLM is only the core engine: it is wrapped by RAG search over your documents, external tool APIs, and strict input/output guardrails.",
+        visualOutput:
+          "Input -> Guardrails -> RAG Search -> LLM -> JSON Schema Check -> Safe Reply",
+      },
+    ],
+    stackTitle: "HOW LABS 02 TO 07 FIT TOGETHER AS ONE REAL SYSTEM",
+    stackItems: [
+      {
+        step: "02-04",
+        label: "Model Core",
+        detail: "Tokens, Softmax probability, and Q/K/V attention to process language.",
+      },
+      {
+        step: "05",
+        label: "Real Memory (RAG)",
+        detail: "Hybrid document retrieval to ground answers and stop hallucinations.",
+      },
+      {
+        step: "06",
+        label: "Action (Agents)",
+        detail: "Controlled tool-calling loops to query APIs and live databases.",
+      },
+      {
+        step: "07",
+        label: "Guardrails",
+        detail: "Prompt-injection filters and strict output schema validation.",
+      },
+    ],
+  },
+  station01: {
+    index: "02",
+    tag: "02 // TOKENS & EMBEDDINGS",
     title: "From Raw Text to Numbers and Coordinates",
     subtitle:
       "An LLM does not read whole words: it splits your input into subwords with numeric IDs and projects their meaning as vector coordinates.",
@@ -295,8 +371,8 @@ export const en: UiDictionary = {
     },
   },
   stationAttention: {
-    index: "03",
-    tag: "03 // TRANSFORMER ATTENTION",
+    index: "04",
+    tag: "04 // TRANSFORMER ATTENTION",
     title: "Q/K/V Self-Attention & Contextual Disambiguation",
     subtitle:
       "Each token compares its Query vector against every Key in the sequence via (Q · K) / sqrt(d_k) and Softmax to determine which context to absorb.",
@@ -324,8 +400,8 @@ export const en: UiDictionary = {
     },
   },
   station02: {
-    index: "02",
-    tag: "02 // PREDICTION & TEMPERATURE",
+    index: "03",
+    tag: "03 // PREDICTION & TEMPERATURE",
     title: "How Models Predict the Next Token",
     subtitle:
       "The model scores thousands of candidate tokens (logits) and applies Softmax with temperature scaling to balance precision versus creative risk.",
@@ -363,8 +439,8 @@ export const en: UiDictionary = {
       "Press 'Sample Next Token' to simulate probabilistic draws.",
   },
   station03: {
-    index: "04",
-    tag: "04 // SEARCH & RAG",
+    index: "05",
+    tag: "05 // SEARCH & RAG",
     title: "Hybrid Search & Verifiable Memory (RAG)",
     subtitle:
       "Without external context, a model improvises and hallucinates policies. With Hybrid RAG (BM25 + Vectors + RRF), it captures both synonyms and exact error codes.",
@@ -414,8 +490,8 @@ export const en: UiDictionary = {
       "RAG pipeline bypassed. Model is answering strictly from parametric training weights.",
   },
   station04: {
-    index: "05",
-    tag: "05 // AGENT LOOP & TOOLS",
+    index: "06",
+    tag: "06 // AGENT LOOP & TOOLS",
     title: "From Passive Chatbot to Tool-Calling Agent",
     subtitle:
       "An agent does not guess in one shot: it executes a state machine loop that reasons, calls external tools, inspects real JSON payloads, and synthesizes an answer.",
@@ -449,8 +525,8 @@ export const en: UiDictionary = {
     },
   },
   station05: {
-    index: "06",
-    tag: "06 // PRODUCTION & GUARDRAILS",
+    index: "07",
+    tag: "07 // PRODUCTION & GUARDRAILS",
     title: "Facing Real Users in Production",
     subtitle:
       "In production every request passes through prompt-injection filters, PII scanners, scope enforcement, and JSON schema validation before reaching the user.",
@@ -494,11 +570,10 @@ export const en: UiDictionary = {
     waitlistCountSuffix: "engineers waiting",
     quickLinksTitle: "QUICK NAVIGATION",
     quickLinks: [
-      { label: "Timeline", href: "/#curriculum" },
-      { label: "Lab 01 · Tokens & Numbers", href: "/labs/tokens-embeddings" },
-      { label: "Lab 02 · Probability & Temp", href: "/labs/temperature-softmax" },
-      { label: "Lab 04 · Search & RAG", href: "/labs/search-and-rag" },
-      { label: "Lab 06 · Guardrails", href: "/labs/production-guardrails" },
+      { label: "Lab 01 · What AI actually is", href: "/labs/what-is-ai" },
+      { label: "Lab 02 · Tokens & Numbers", href: "/labs/tokens-embeddings" },
+      { label: "Lab 05 · Search & RAG", href: "/labs/search-and-rag" },
+      { label: "Lab 07 · Guardrails", href: "/labs/production-guardrails" },
       { label: "Cloud & Infrastructure", href: "/#cloud" },
       { label: "Newsletter", href: "/#newsletter" },
     ],
@@ -507,7 +582,7 @@ export const en: UiDictionary = {
     authorName: "Nicolás Valenzuela",
     authorUrl: "https://nival.is-a.dev",
     authorRole:
-      "AI Engineer & Systems Architect — building interactive learning tools and production AI systems.",
+      "AI Engineer & Systems Architect — building production RAG & agent systems; sharing how they work under the hood.",
     customAgentsCta: "Portfolio & contact",
     customAgentsHref: "https://nival.is-a.dev",
     colophon:
