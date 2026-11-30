@@ -59,7 +59,7 @@ src/
 | `src/hooks/` | `useStationProgress.ts` (progress tracking) and `useSimulatedStream.ts` (streaming output cadence). |
 | `src/lib/` | `cn.ts`, `site.ts` (`SITE_URL`, `AUTHOR_NAME`, `AUTHOR_URL`, `OPERATIONS_URL`), and `analytics.ts` (`trackEvent` wrapper for `gtag`). |
 | `src/components/` | `ui/` primitives (`HardwareCard`, `TactileButton`, `ToggleSwitch`, `TactileSlider`, `StatusLed`), `layout/` chrome, `home/` curriculum hub, `labs/` workspace shell, and `stations/` (`registry.ts` + simulators). |
-| `src/app/` | Entry points (`/` and `/labs/[slug]`), metadata/JSON-LD, root and per-lab `opengraph-image.tsx`, `robots.ts`, `sitemap.ts`, and `/api/subscribe` route handler. |
+| `src/app/` | Entry points (`/` and `/labs/[slug]`), vector favicon (`icon.svg`), metadata/JSON-LD, root and per-lab `opengraph-image.tsx`, `robots.ts`, `sitemap.ts`, and `/api/subscribe` route handler. |
 
 ---
 

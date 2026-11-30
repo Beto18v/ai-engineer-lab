@@ -37,6 +37,7 @@ src/
 │   ├── layout.tsx            # Fonts, Metadata API, OG, JSON-LD, GA4, Providers
 │   ├── page.tsx              # Home Curriculum Hub
 │   ├── globals.css           # Light/Dark Tactile Blueprint CSS tokens & dot grid
+│   ├── icon.svg              # Vector Tactile Blueprint browser favicon
 │   ├── opengraph-image.tsx   # Root 1200x630 OG card
 │   ├── robots.ts / sitemap.ts
 │   ├── api/subscribe/route.ts # Newsletter capture (Resend / local fallback)
