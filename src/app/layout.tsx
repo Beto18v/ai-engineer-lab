@@ -1,7 +1,9 @@
+import { GoogleAnalytics } from "@next/third-parties/google";
 import type { Metadata } from "next";
 import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { AUTHOR_NAME, AUTHOR_URL, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -16,7 +18,6 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const SITE_URL = "https://aienglab.vercel.app";
 const SITE_DESCRIPTION =
   "Conviértete en AI Engineer dominando cómo funcionan los LLMs, tokens, probabilidad, atención, RAG híbrido, agentes y guardrails de producción con simuladores interactivos. / Become an AI Engineer by mastering LLMs, tokenization, softmax sampling, attention, hybrid RAG search, tool-calling agents, and production guardrails interactively.";
 
@@ -37,8 +38,8 @@ export const metadata: Metadata = {
     "AI Engineer Laboratory",
     "Prompt Guardrails",
   ],
-  authors: [{ name: "Nicolás Valenzuela", url: "https://nival.is-a.dev" }],
-  creator: "Nicolás Valenzuela",
+  authors: [{ name: AUTHOR_NAME, url: AUTHOR_URL }],
+  creator: AUTHOR_NAME,
   alternates: {
     canonical: SITE_URL,
   },
@@ -50,11 +51,27 @@ export const metadata: Metadata = {
     type: "website",
     locale: "es_ES",
     alternateLocale: ["en_US"],
+    images: [
+      {
+        url: `${SITE_URL}/opengraph-image`,
+        width: 1200,
+        height: 630,
+        alt: "AI Engineer Laboratory",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Laboratorio Ingeniero de IA — De Cero a AI Engineer | AI Engineer Laboratory",
     description: SITE_DESCRIPTION,
+    images: [
+      {
+        url: `${SITE_URL}/opengraph-image`,
+        width: 1200,
+        height: 630,
+        alt: "AI Engineer Laboratory",
+      },
+    ],
   },
   robots: {
     index: true,
@@ -85,8 +102,8 @@ const structuredData = {
       isAccessibleForFree: true,
       author: {
         "@type": "Person",
-        name: "Nicolás Valenzuela",
-        url: "https://nival.is-a.dev",
+        name: AUTHOR_NAME,
+        url: AUTHOR_URL,
       },
     },
     {
@@ -98,8 +115,8 @@ const structuredData = {
         "Hands-on interactive laboratory covering LLM tokenization, softmax sampling temperature, retrieval-augmented generation (RAG), finite-state tool-calling agents, and production guardrails.",
       provider: {
         "@type": "Person",
-        name: "Nicolás Valenzuela",
-        url: "https://nival.is-a.dev",
+        name: AUTHOR_NAME,
+        url: AUTHOR_URL,
       },
       educationalProgramMode: "online",
       inLanguage: ["es", "en"],
@@ -114,6 +131,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>): React.ReactElement {
+  const gaId = process.env.NEXT_PUBLIC_GA_ID?.trim();
+
   return (
     <html
       lang="es"
@@ -131,6 +150,7 @@ export default function RootLayout({
         <ThemeProvider>
           <LanguageProvider>{children}</LanguageProvider>
         </ThemeProvider>
+        {gaId ? <GoogleAnalytics gaId={gaId} /> : null}
       </body>
     </html>
   );

@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
-import { LIVE_LABS } from "@/content/labs-registry";
-
-const SITE_URL = "https://aienglab.vercel.app";
+import { LIVE_LABS } from "@/content/labs";
+import { SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date("2026-01-01T00:00:00.000Z");

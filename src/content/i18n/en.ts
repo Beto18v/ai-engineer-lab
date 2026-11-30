@@ -260,12 +260,16 @@ export const en: UiDictionary = {
     emailPlaceholder: "you@email.com",
     emailAria: "Email address for receiving new interactive labs",
     submitLabel: "Get new labs",
+    submittingLabel: "Sending...",
     confirmedTitle: "Subscription confirmed",
     confirmedDetail:
       "We will email you as soon as the next interactive laboratories go live.",
     invalidEmailLabel: "Enter a valid email address.",
-    subscriberCountLabel: "readers subscribed",
-    backendHint: "New lab release alerts only. No marketing noise.",
+    providerErrorLabel:
+      "Could not register your email right now. Please try again shortly.",
+    localPendingNote:
+      "Saved locally in this browser (no email provider configured in this environment).",
+    changeEmailLabel: "Change email",
   },
   stationIntro: {
     index: "01",
@@ -562,12 +566,7 @@ export const en: UiDictionary = {
     tracksTitle: "Take AI engineering to production systems",
     tracksSubtitle:
       "Hands-on curriculum tracks currently in build covering production architectures, continuous evals, and deployment.",
-    waitlistEmailPlaceholder: "you@company.com",
-    waitlistEmailAria: "Email address for track waitlist notification",
     waitlistSubmitLabel: "Notify Me",
-    waitlistConfirmedLabel: "Waitlist joined",
-    waitlistInvalidEmailLabel: "Enter a valid email address.",
-    waitlistCountSuffix: "engineers waiting",
     quickLinksTitle: "QUICK NAVIGATION",
     quickLinks: [
       { label: "Lab 01 · What AI actually is", href: "/labs/what-is-ai" },
@@ -585,6 +584,8 @@ export const en: UiDictionary = {
       "AI Engineer & Systems Architect — building production RAG & agent systems; sharing how they work under the hood.",
     customAgentsCta: "Portfolio & contact",
     customAgentsHref: "https://nival.is-a.dev",
+    operationsLabel: "Agent Chaos Lab 3D",
+    operationsHref: "https://aiengoperations.vercel.app/",
     colophon:
       "AI ENGINEER LABORATORY // DETERMINISTIC CLIENT-SIDE SIMULATION",
   },

@@ -13,31 +13,18 @@ import type { SemanticClusterId } from "@/core/tokenizer";
 
 export type Locale = "es" | "en";
 
-export type StationId =
-  | "intro"
-  | "tokens"
-  | "temperature"
-  | "attention"
-  | "rag"
-  | "agent"
-  | "production";
+export type StationId = string;
 
-export type StationIndex = "01" | "02" | "03" | "04" | "05" | "06" | "07";
+export type StationIndex = string;
 
-export type LabSlug =
-  | "what-is-ai"
-  | "tokens-embeddings"
-  | "transformer-attention"
-  | "temperature-softmax"
-  | "search-and-rag"
-  | "agent-tool-loops"
-  | "production-guardrails";
+export type LabSlug = string;
 
 export type TrackId =
   | "transformer"
   | "search-agents"
   | "production-pro"
-  | "cloud-infra";
+  | "cloud-infra"
+  | (string & {});
 
 export type LabTier = "free" | "pro" | "cloud";
 
@@ -103,6 +90,14 @@ export interface LabProductionBridgeBlock {
   commonPitfalls: Record<Locale, readonly string[]>;
 }
 
+export interface LabExternalBridge {
+  eyebrow: LocalizedText;
+  title: LocalizedText;
+  description: LocalizedText;
+  ctaLabel: LocalizedText;
+  href: string;
+}
+
 export interface LabMetadata {
   slug: LabSlug;
   stationId: StationId;
@@ -120,6 +115,7 @@ export interface LabMetadata {
   status: LabStatus;
   mechanism: LabMechanismBlock;
   productionBridge: LabProductionBridgeBlock;
+  externalBridge?: LabExternalBridge;
 }
 
 export interface TrackDefinition {
@@ -264,11 +260,13 @@ export interface UiDictionary {
     emailPlaceholder: string;
     emailAria: string;
     submitLabel: string;
+    submittingLabel: string;
     confirmedTitle: string;
     confirmedDetail: string;
     invalidEmailLabel: string;
-    subscriberCountLabel: string;
-    backendHint: string;
+    providerErrorLabel: string;
+    localPendingNote: string;
+    changeEmailLabel: string;
   };
   stationIntro: {
     index: StationIndex;
@@ -462,12 +460,7 @@ export interface UiDictionary {
     tracksEyebrow: string;
     tracksTitle: string;
     tracksSubtitle: string;
-    waitlistEmailPlaceholder: string;
-    waitlistEmailAria: string;
     waitlistSubmitLabel: string;
-    waitlistConfirmedLabel: string;
-    waitlistInvalidEmailLabel: string;
-    waitlistCountSuffix: string;
     quickLinksTitle: string;
     quickLinks: readonly { label: string; href: string }[];
     authorEyebrow: string;
@@ -477,6 +470,8 @@ export interface UiDictionary {
     authorRole: string;
     customAgentsCta: string;
     customAgentsHref: string;
+    operationsLabel: string;
+    operationsHref: string;
     colophon: string;
   };
 }

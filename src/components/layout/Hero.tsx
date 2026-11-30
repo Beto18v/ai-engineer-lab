@@ -3,7 +3,7 @@
 import type { ReactElement } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, Layers } from "lucide-react";
-import { LIVE_LABS } from "@/content/labs-registry";
+import { LIVE_LABS } from "@/content/labs";
 import type { LabMetadata } from "@/content/types";
 import { useLanguage } from "@/context/LanguageContext";
 import { cn } from "@/lib/cn";

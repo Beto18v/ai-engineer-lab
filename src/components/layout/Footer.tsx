@@ -12,6 +12,7 @@ import { HardwareCard } from "@/components/ui/HardwareCard";
 import { StatusLed } from "@/components/ui/StatusLed";
 import { TactileButton } from "@/components/ui/TactileButton";
 import { useLanguage } from "@/context/LanguageContext";
+import { trackEvent } from "@/lib/analytics";
 
 const DISPATCH_STORAGE_KEY = "aienglab-dispatch-subscription";
 const DISPATCH_CHANGE_EVENT = "aienglab-dispatch-subscription-change";
@@ -87,13 +88,34 @@ function saveDispatchEmail(email: string): void {
   }
 }
 
+function clearDispatchEmail(): void {
+  memoryFallbackEmail = null;
+  memoryOnlyActive = false;
+
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.removeItem(DISPATCH_STORAGE_KEY);
+    } catch {
+      // Ignore storage access errors in restricted browsing contexts.
+    }
+    window.dispatchEvent(new Event(DISPATCH_CHANGE_EVENT));
+  }
+}
+
+type NewsletterErrorKind = "invalid_email" | "provider_error" | null;
+
+interface SubscribeApiResponse {
+  ok?: boolean;
+  provider?: string;
+}
+
 /**
  * Laboratory footer split into two structured blocks:
  * 1) Newsletter lab-release dispatch card (#newsletter)
  * 2) Minimalist author attribution, quick navigation links, and colophon.
  */
 export function Footer(): ReactElement {
-  const { dictionary } = useLanguage();
+  const { dictionary, locale } = useLanguage();
   const subscribedEmail = useSyncExternalStore(
     subscribeToDispatch,
     getClientDispatchSnapshot,
@@ -101,21 +123,84 @@ export function Footer(): ReactElement {
   );
 
   const [emailInput, setEmailInput] = useState("");
-  const [hasError, setHasError] = useState(false);
+  const [errorKind, setErrorKind] = useState<NewsletterErrorKind>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [subscriptionProvider, setSubscriptionProvider] = useState<
+    string | null
+  >(null);
 
   const isSubscribed = Boolean(subscribedEmail);
+  const hasError = errorKind !== null;
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
+  const handleSubmit = async (
+    event: FormEvent<HTMLFormElement>
+  ): Promise<void> => {
     event.preventDefault();
-    const trimmed = emailInput.trim();
-
-    if (!EMAIL_PATTERN.test(trimmed)) {
-      setHasError(true);
+    if (isSubmitting) {
       return;
     }
 
-    setHasError(false);
-    saveDispatchEmail(trimmed);
+    const trimmed = emailInput.trim();
+
+    if (trimmed.length > 254 || !EMAIL_PATTERN.test(trimmed)) {
+      setErrorKind("invalid_email");
+      return;
+    }
+
+    setErrorKind(null);
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch("/api/subscribe", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: trimmed,
+          locale,
+        }),
+      });
+
+      const payload = (await response
+        .json()
+        .catch(() => null)) as SubscribeApiResponse | null;
+      const provider = payload?.provider ?? "unknown";
+
+      if (!response.ok) {
+        setErrorKind("provider_error");
+        trackEvent("newsletter_subscribe", {
+          provider,
+          locale,
+          status: "error",
+        });
+        return;
+      }
+
+      setSubscriptionProvider(provider);
+      saveDispatchEmail(trimmed);
+      trackEvent("newsletter_subscribe", {
+        provider,
+        locale,
+        status: "success",
+      });
+    } catch {
+      setErrorKind("provider_error");
+      trackEvent("newsletter_subscribe", {
+        provider: "network",
+        locale,
+        status: "error",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleResetEmail = (): void => {
+    setEmailInput(subscribedEmail ?? "");
+    setSubscriptionProvider(null);
+    setErrorKind(null);
+    clearDispatchEmail();
   };
 
   return (
@@ -176,7 +261,7 @@ export function Footer(): ReactElement {
                         strokeWidth={1.75}
                         aria-hidden="true"
                       />
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className="font-mono text-xs font-bold uppercase tracking-[0.06em]">
                           {dictionary.newsletter.confirmedTitle}
                         </p>
@@ -186,11 +271,29 @@ export function Footer(): ReactElement {
                         <p className="mt-2 truncate font-mono text-xs font-semibold text-on-accent">
                           {subscribedEmail}
                         </p>
+                        {subscriptionProvider === "local-pending" ? (
+                          <p className="mt-1.5 font-mono text-[11px] leading-snug text-on-accent/85">
+                            {dictionary.newsletter.localPendingNote}
+                          </p>
+                        ) : null}
+                        <button
+                          type="button"
+                          onClick={handleResetEmail}
+                          className="mt-2.5 inline-flex font-mono text-[11px] font-semibold underline decoration-on-accent/70 underline-offset-4 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-on-accent"
+                        >
+                          {dictionary.newsletter.changeEmailLabel}
+                        </button>
                       </div>
                     </div>
                   </div>
                 ) : (
-                  <form noValidate onSubmit={handleSubmit} className="space-y-3">
+                  <form
+                    noValidate
+                    onSubmit={(event) => {
+                      void handleSubmit(event);
+                    }}
+                    className="space-y-3"
+                  >
                     <div className="flex flex-col gap-2.5 sm:flex-row">
                       <div className="min-w-0 flex-1">
                         <label htmlFor="dispatch-email" className="sr-only">
@@ -204,7 +307,7 @@ export function Footer(): ReactElement {
                           onChange={(event) => {
                             setEmailInput(event.target.value);
                             if (hasError) {
-                              setHasError(false);
+                              setErrorKind(null);
                             }
                           }}
                           placeholder={dictionary.newsletter.emailPlaceholder}
@@ -220,10 +323,13 @@ export function Footer(): ReactElement {
                         type="submit"
                         variant="primary"
                         size="md"
+                        disabled={isSubmitting}
                         className="w-full shrink-0 sm:w-auto"
                         icon={<Mail className="h-4 w-4" strokeWidth={1.75} />}
                       >
-                        {dictionary.newsletter.submitLabel}
+                        {isSubmitting
+                          ? dictionary.newsletter.submittingLabel
+                          : dictionary.newsletter.submitLabel}
                       </TactileButton>
                     </div>
 
@@ -233,7 +339,9 @@ export function Footer(): ReactElement {
                         role="alert"
                         className="font-mono text-xs font-semibold text-red dark:text-[#F87171]"
                       >
-                        {dictionary.newsletter.invalidEmailLabel}
+                        {errorKind === "provider_error"
+                          ? dictionary.newsletter.providerErrorLabel
+                          : dictionary.newsletter.invalidEmailLabel}
                       </p>
                     ) : null}
                   </form>
@@ -256,6 +364,9 @@ export function Footer(): ReactElement {
                   href={dictionary.footer.authorUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => {
+                    trackEvent("click_portfolio", { location: "footer" });
+                  }}
                   className="font-bold underline decoration-signal decoration-2 underline-offset-4 transition-colors hover:text-signal focus-visible:outline-2 focus-visible:outline-signal"
                 >
                   {dictionary.footer.authorName}
@@ -270,6 +381,9 @@ export function Footer(): ReactElement {
                 href={dictionary.footer.customAgentsHref}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => {
+                  trackEvent("click_portfolio", { location: "footer" });
+                }}
                 className="inline-flex items-center gap-1 pt-1 font-mono text-xs font-semibold text-ink transition-colors hover:text-signal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal"
               >
                 <span>{dictionary.footer.customAgentsCta}</span>
@@ -297,6 +411,26 @@ export function Footer(): ReactElement {
                     </Link>
                   </li>
                 ))}
+                <li className="min-w-0">
+                  <a
+                    href={dictionary.footer.operationsHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => {
+                      trackEvent("click_operations_bridge", {
+                        source: "footer",
+                      });
+                    }}
+                    className="inline-flex items-center gap-1 font-mono text-xs leading-snug text-ink transition-colors hover:text-signal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal"
+                  >
+                    <span>{dictionary.footer.operationsLabel}</span>
+                    <ArrowUpRight
+                      className="h-3.5 w-3.5 shrink-0"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                  </a>
+                </li>
               </ul>
             </div>
           </div>

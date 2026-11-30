@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactElement } from "react";
 import { LabWorkspace } from "@/components/labs/LabWorkspace";
-import { LIVE_LABS, getLabBySlug } from "@/content/labs-registry";
-
-const SITE_URL = "https://aienglab.vercel.app";
+import { LIVE_LABS, getLabBySlug } from "@/content/labs";
+import { AUTHOR_NAME, AUTHOR_URL, SITE_URL } from "@/lib/site";
 
 export const dynamicParams = false;
 
@@ -28,6 +27,7 @@ export async function generateMetadata({
   const fullTitle = `${pageTitle} | AI Engineer Laboratory`;
   const description = `${lab.subtitle.es} — ${lab.summary.en}`;
   const canonicalUrl = `${SITE_URL}/labs/${lab.slug}`;
+  const ogImageUrl = `${SITE_URL}/labs/${lab.slug}/opengraph-image`;
 
   return {
     title: pageTitle,
@@ -44,11 +44,27 @@ export async function generateMetadata({
       type: "website",
       locale: "es_ES",
       alternateLocale: ["en_US"],
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: pageTitle,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description,
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: pageTitle,
+        },
+      ],
     },
   };
 }
@@ -81,8 +97,8 @@ export default async function LabPage({
     teaches: [...lab.concepts.es, ...lab.concepts.en],
     author: {
       "@type": "Person",
-      name: "Nicolás Valenzuela",
-      url: "https://nival.is-a.dev",
+      name: AUTHOR_NAME,
+      url: AUTHOR_URL,
     },
     isPartOf: {
       "@type": "EducationalOccupationalProgram",

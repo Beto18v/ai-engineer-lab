@@ -260,12 +260,16 @@ export const es: UiDictionary = {
     emailPlaceholder: "tu@correo.com",
     emailAria: "Correo electrónico para recibir nuevos laboratorios",
     submitLabel: "Recibir nuevos labs",
+    submittingLabel: "Enviando...",
     confirmedTitle: "Suscripción confirmada",
     confirmedDetail:
       "Te avisaremos por correo en cuanto publiquemos los próximos laboratorios interactivos.",
     invalidEmailLabel: "Ingresa un correo electrónico válido.",
-    subscriberCountLabel: "lectores suscritos",
-    backendHint: "Solo notificaciones de nuevos laboratorios. Sin publicidad.",
+    providerErrorLabel:
+      "No pudimos registrar tu correo ahora. Intenta de nuevo en un momento.",
+    localPendingNote:
+      "Guardado localmente en este navegador (sin proveedor de correo conectado en este entorno).",
+    changeEmailLabel: "Cambiar correo",
   },
   stationIntro: {
     index: "01",
@@ -562,12 +566,7 @@ export const es: UiDictionary = {
     tracksTitle: "Lleva la ingeniería de IA a sistemas reales",
     tracksSubtitle:
       "Tracks prácticos en desarrollo para profundizar en arquitecturas de producción, evaluación continua y despliegue.",
-    waitlistEmailPlaceholder: "tu@correo.com",
-    waitlistEmailAria: "Correo electrónico para lista de espera del track",
     waitlistSubmitLabel: "Notificarme",
-    waitlistConfirmedLabel: "Registrado en lista",
-    waitlistInvalidEmailLabel: "Ingresa un correo válido.",
-    waitlistCountSuffix: "ingenieros en espera",
     quickLinksTitle: "NAVEGACIÓN RÁPIDA",
     quickLinks: [
       { label: "Lab 01 · Qué es realmente una IA", href: "/labs/what-is-ai" },
@@ -585,6 +584,8 @@ export const es: UiDictionary = {
       "AI Engineer & Systems Architect — diseño sistemas con RAG y agentes en producción; aquí comparto cómo funcionan por dentro.",
     customAgentsCta: "Portafolio y contacto",
     customAgentsHref: "https://nival.is-a.dev",
+    operationsLabel: "Agent Chaos Lab 3D",
+    operationsHref: "https://aiengoperations.vercel.app/",
     colophon:
       "LABORATORIO INGENIERO DE IA // SIMULACIÓN DETERMINÍSTICA EN CLIENTE",
   },

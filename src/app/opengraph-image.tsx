@@ -8,11 +8,13 @@ export const size = {
 export const contentType = "image/png";
 
 const STATION_TAGS = [
-  "01 // TOKENS",
-  "02 // SOFTMAX",
-  "03 // RAG",
-  "04 // AGENTS",
-  "05 // GUARDRAILS",
+  "01 // INTRO",
+  "02 // TOKENS",
+  "03 // SOFTMAX",
+  "04 // ATTENTION",
+  "05 // RAG",
+  "06 // AGENTS",
+  "07 // GUARDRAILS",
 ] as const;
 
 export default function OpenGraphImage(): ImageResponse {
@@ -48,7 +50,7 @@ export default function OpenGraphImage(): ImageResponse {
               alignItems: "center",
               gap: "12px",
               backgroundColor: "#FF4D00",
-              color: "#F6F6F2",
+              color: "#141413",
               border: "2px solid #141413",
               padding: "8px 16px",
               fontSize: "20px",
@@ -56,7 +58,7 @@ export default function OpenGraphImage(): ImageResponse {
               letterSpacing: "0.08em",
             }}
           >
-            <span>LAB // 01-05</span>
+            <span>AI ENGINEER PATH // 01-07</span>
           </div>
 
           <div

@@ -23,7 +23,7 @@ import {
   LIVE_LABS,
   ROADMAP_MODULES,
   getLabsByTrack,
-} from "@/content/labs-registry";
+} from "@/content/labs";
 import type {
   LabMetadata,
   Locale,
@@ -34,6 +34,7 @@ import type {
 } from "@/content/types";
 import { useLanguage } from "@/context/LanguageContext";
 import { useStationProgress } from "@/hooks/useStationProgress";
+import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 
 interface StageHeaderProps {
@@ -358,7 +359,7 @@ function RoadmapTimelineNode({
 
 /**
  * Curriculum hub homepage assembling the editorial continuation hero,
- * interactive vertical learning timeline (01-11 across 4 stages), and footer.
+ * interactive vertical learning timeline (01-12 across 4 stages), and footer.
  */
 export function CurriculumHub(): ReactElement {
   const { locale, dictionary } = useLanguage();
@@ -381,27 +382,32 @@ export function CurriculumHub(): ReactElement {
   const progressPercentage =
     totalStations > 0 ? Math.round((exploredCount / totalStations) * 100) : 0;
 
-  const stage1Track = CURRICULUM_TRACKS.find(
-    (track) => track.id === "transformer"
-  );
-  const stage2Track = CURRICULUM_TRACKS.find(
-    (track) => track.id === "search-agents"
-  );
-  const stage3Track = CURRICULUM_TRACKS.find(
-    (track) => track.id === "production-pro"
-  );
-  const stage4Track = CURRICULUM_TRACKS.find(
-    (track) => track.id === "cloud-infra"
+  const sortedTracks = [...CURRICULUM_TRACKS].sort(
+    (a, b) => a.order - b.order
   );
 
-  const stage1Labs = getLabsByTrack("transformer");
-  const stage2Labs = getLabsByTrack("search-agents");
-  const proModules = ROADMAP_MODULES.filter(
-    (moduleItem) => moduleItem.trackId === "production-pro"
-  );
-  const cloudModules = ROADMAP_MODULES.filter(
-    (moduleItem) => moduleItem.trackId === "cloud-infra"
-  );
+  const trackSections = sortedTracks.reduce<
+    Array<{
+      track: TrackDefinition;
+      labs: readonly LabMetadata[];
+      modules: readonly RoadmapModuleItem[];
+      stepOffset: number;
+    }>
+  >((acc, track) => {
+    const labs = getLabsByTrack(track.id);
+    const modules = ROADMAP_MODULES.filter(
+      (moduleItem) => moduleItem.trackId === track.id
+    );
+    const previous = acc[acc.length - 1];
+    const stepOffset = previous
+      ? previous.stepOffset +
+        (previous.labs.length > 0
+          ? previous.labs.length
+          : previous.modules.length)
+      : 0;
+
+    return [...acc, { track, labs, modules, stepOffset }];
+  }, []);
 
   return (
     <div id="top" className="flex min-h-screen flex-col">
@@ -517,135 +523,101 @@ export function CurriculumHub(): ReactElement {
           </HardwareCard>
 
           <div className="relative mt-10 pl-9 sm:pl-14">
-            {stage1Track ? (
-              <div id="stage-1" className="relative scroll-mt-24 pb-10">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-3 bottom-0 left-[-23px] border-l-2 border-frame sm:left-[-39px]"
-                />
+            {trackSections.map(
+              ({ track, labs, modules, stepOffset }, trackIndex) => {
+                const stageNumber = String(track.order).padStart(2, "0");
+                const stageId =
+                  track.id === "cloud-infra"
+                    ? "cloud"
+                    : `stage-${track.order}`;
+                const isDashed = track.status !== "live";
+                const isFirst = trackIndex === 0;
+                const isLast = trackIndex === trackSections.length - 1;
 
-                <StageHeader
-                  stageNumber="01"
-                  stageBadgeLabel={dictionary.timeline.stageLiveLabel}
-                  stageBadgeClassName="bg-teal text-on-accent"
-                  track={stage1Track}
-                  locale={locale}
-                  dictionary={dictionary}
-                />
+                const stageBadgeLabel =
+                  track.status === "live"
+                    ? dictionary.timeline.stageLiveLabel
+                    : track.tier === "cloud"
+                      ? dictionary.timeline.stageCloudLabel
+                      : dictionary.timeline.stageRoadmapLabel;
 
-                <div className="mt-4 space-y-5">
-                  {stage1Labs.map((lab) => (
-                    <LiveLabTimelineNode
-                      key={lab.slug}
-                      lab={lab}
+                const stageBadgeClassName =
+                  track.status === "live"
+                    ? "bg-teal text-on-accent"
+                    : track.tier === "cloud"
+                      ? "bg-inset text-ink"
+                      : "bg-amber text-on-accent";
+
+                return (
+                  <div
+                    key={track.id}
+                    id={stageId}
+                    className={cn("relative scroll-mt-24", !isLast && "pb-10")}
+                  >
+                    <div
+                      aria-hidden="true"
+                      className={cn(
+                        "pointer-events-none absolute left-[-23px] border-l-2 sm:left-[-39px]",
+                        isFirst
+                          ? "top-3 bottom-0"
+                          : isLast
+                            ? "top-0 bottom-6"
+                            : "top-0 bottom-0",
+                        isDashed
+                          ? "border-dashed border-frame/60"
+                          : "border-frame"
+                      )}
+                    />
+
+                    <StageHeader
+                      stageNumber={stageNumber}
+                      stageBadgeLabel={stageBadgeLabel}
+                      stageBadgeClassName={stageBadgeClassName}
+                      track={track}
                       locale={locale}
                       dictionary={dictionary}
-                      isDone={Boolean(explored[lab.stationId])}
-                      isCurrent={currentLab?.slug === lab.slug}
-                      prefersReducedMotion={prefersReducedMotion}
-                      onToggleDone={toggleExplored}
+                      isDashed={isDashed}
                     />
-                  ))}
-                </div>
-              </div>
-            ) : null}
 
-            {stage2Track ? (
-              <div id="stage-2" className="relative scroll-mt-24 pb-10">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-0 bottom-0 left-[-23px] border-l-2 border-frame sm:left-[-39px]"
-                />
-
-                <StageHeader
-                  stageNumber="02"
-                  stageBadgeLabel={dictionary.timeline.stageLiveLabel}
-                  stageBadgeClassName="bg-teal text-on-accent"
-                  track={stage2Track}
-                  locale={locale}
-                  dictionary={dictionary}
-                />
-
-                <div className="mt-4 space-y-5">
-                  {stage2Labs.map((lab) => (
-                    <LiveLabTimelineNode
-                      key={lab.slug}
-                      lab={lab}
-                      locale={locale}
-                      dictionary={dictionary}
-                      isDone={Boolean(explored[lab.stationId])}
-                      isCurrent={currentLab?.slug === lab.slug}
-                      prefersReducedMotion={prefersReducedMotion}
-                      onToggleDone={toggleExplored}
-                    />
-                  ))}
-                </div>
-              </div>
-            ) : null}
-
-            {stage3Track ? (
-              <div id="stage-3" className="relative scroll-mt-24 pb-10">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-0 bottom-0 left-[-23px] border-l-2 border-dashed border-frame/60 sm:left-[-39px]"
-                />
-
-                <StageHeader
-                  stageNumber="03"
-                  stageBadgeLabel={dictionary.timeline.stageRoadmapLabel}
-                  stageBadgeClassName="bg-amber text-on-accent"
-                  track={stage3Track}
-                  locale={locale}
-                  dictionary={dictionary}
-                  isDashed
-                />
-
-                <div className="mt-4 space-y-5">
-                  {proModules.map((moduleItem, index) => (
-                    <RoadmapTimelineNode
-                      key={moduleItem.id}
-                      stepNumber={String(LIVE_LABS.length + 1 + index).padStart(2, "0")}
-                      moduleItem={moduleItem}
-                      locale={locale}
-                      dictionary={dictionary}
-                    />
-                  ))}
-                </div>
-              </div>
-            ) : null}
-
-            {stage4Track ? (
-              <div id="cloud" className="relative scroll-mt-24">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-0 bottom-6 left-[-23px] border-l-2 border-dashed border-frame/60 sm:left-[-39px]"
-                />
-
-                <StageHeader
-                  stageNumber="04"
-                  stageBadgeLabel={dictionary.timeline.stageCloudLabel}
-                  stageBadgeClassName="bg-inset text-ink"
-                  track={stage4Track}
-                  locale={locale}
-                  dictionary={dictionary}
-                  isDashed
-                />
-
-                <div className="mt-4 space-y-5">
-                  {cloudModules.map((moduleItem, index) => (
-                    <RoadmapTimelineNode
-                      key={moduleItem.id}
-                      stepNumber={String(
-                        LIVE_LABS.length + proModules.length + 1 + index
-                      ).padStart(2, "0")}
-                      moduleItem={moduleItem}
-                      locale={locale}
-                      dictionary={dictionary}
-                    />
-                  ))}
-                </div>
-              </div>
-            ) : null}
+                    <div className="mt-4 space-y-5">
+                      {labs.length > 0
+                        ? labs.map((lab) => (
+                            <LiveLabTimelineNode
+                              key={lab.slug}
+                              lab={lab}
+                              locale={locale}
+                              dictionary={dictionary}
+                              isDone={Boolean(explored[lab.stationId])}
+                              isCurrent={currentLab?.slug === lab.slug}
+                              prefersReducedMotion={prefersReducedMotion}
+                              onToggleDone={(stationId) => {
+                                if (!explored[stationId]) {
+                                  trackEvent("lab_completed", {
+                                    lab_slug: lab.slug,
+                                    lab_index: lab.index,
+                                    locale,
+                                  });
+                                }
+                                toggleExplored(stationId);
+                              }}
+                            />
+                          ))
+                        : modules.map((moduleItem, moduleIndex) => (
+                            <RoadmapTimelineNode
+                              key={moduleItem.id}
+                              stepNumber={String(
+                                stepOffset + moduleIndex + 1
+                              ).padStart(2, "0")}
+                              moduleItem={moduleItem}
+                              locale={locale}
+                              dictionary={dictionary}
+                            />
+                          ))}
+                    </div>
+                  </div>
+                );
+              }
+            )}
           </div>
         </section>
       </main>

@@ -1,59 +1,33 @@
 "use client";
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { LIVE_LABS } from "@/content/labs";
 import type { StationId } from "@/content/types";
 
-const STATION_IDS: readonly StationId[] = [
-  "intro",
-  "tokens",
-  "attention",
-  "temperature",
-  "rag",
-  "agent",
-  "production",
-];
+const STATION_IDS: readonly StationId[] = LIVE_LABS.map((lab) => lab.stationId);
+const STATION_ID_SET = new Set<string>(STATION_IDS);
 
 const PROGRESS_STORAGE_KEY = "aienglab-station-progress";
 const PROGRESS_CHANGE_EVENT = "aienglab-station-progress-change";
 
-const DEFAULT_PROGRESS: Record<StationId, boolean> = {
-  intro: false,
-  tokens: false,
-  attention: false,
-  temperature: false,
-  rag: false,
-  agent: false,
-  production: false,
-};
+function createProgressRecord(
+  partial?: Partial<Record<StationId, boolean>>
+): Record<StationId, boolean> {
+  const record: Record<StationId, boolean> = {};
+  for (const id of STATION_IDS) {
+    record[id] = Boolean(partial?.[id]);
+  }
+  return record;
+}
+
+const DEFAULT_PROGRESS: Record<StationId, boolean> = createProgressRecord();
 
 let cachedRawProgress: string | null = null;
 let cachedProgressSnapshot: Record<StationId, boolean> = DEFAULT_PROGRESS;
 let memoryFallbackProgress: Record<StationId, boolean> = DEFAULT_PROGRESS;
 
 function isStationId(value: unknown): value is StationId {
-  return (
-    value === "intro" ||
-    value === "tokens" ||
-    value === "attention" ||
-    value === "temperature" ||
-    value === "rag" ||
-    value === "agent" ||
-    value === "production"
-  );
-}
-
-function createProgressRecord(
-  partial?: Partial<Record<StationId, boolean>>
-): Record<StationId, boolean> {
-  return {
-    intro: Boolean(partial?.intro),
-    tokens: Boolean(partial?.tokens),
-    attention: Boolean(partial?.attention),
-    temperature: Boolean(partial?.temperature),
-    rag: Boolean(partial?.rag),
-    agent: Boolean(partial?.agent),
-    production: Boolean(partial?.production),
-  };
+  return typeof value === "string" && STATION_ID_SET.has(value);
 }
 
 function serializeProgress(progress: Record<StationId, boolean>): string {
@@ -77,15 +51,11 @@ function parseProgress(raw: string): Record<StationId, boolean> {
 
     if (typeof parsed === "object" && parsed !== null) {
       const record = parsed as Record<string, unknown>;
-      return {
-        intro: record.intro === true,
-        tokens: record.tokens === true,
-        attention: record.attention === true,
-        temperature: record.temperature === true,
-        rag: record.rag === true,
-        agent: record.agent === true,
-        production: record.production === true,
-      };
+      const next = createProgressRecord();
+      for (const id of STATION_IDS) {
+        next[id] = record[id] === true;
+      }
+      return next;
     }
   } catch {
     return DEFAULT_PROGRESS;

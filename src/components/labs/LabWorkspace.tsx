@@ -6,7 +6,9 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   BookOpen,
+  Boxes,
   Check,
   CheckCircle2,
   CheckSquare,
@@ -18,13 +20,7 @@ import {
 } from "lucide-react";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
-import { StationAgent } from "@/components/stations/StationAgent";
-import { StationAttention } from "@/components/stations/StationAttention";
-import { StationIntro } from "@/components/stations/StationIntro";
-import { StationProduction } from "@/components/stations/StationProduction";
-import { StationRag } from "@/components/stations/StationRag";
-import { StationTemperature } from "@/components/stations/StationTemperature";
-import { StationTokens } from "@/components/stations/StationTokens";
+import { getStationComponent } from "@/components/stations/registry";
 import { HardwareCard } from "@/components/ui/HardwareCard";
 import { StatusLed } from "@/components/ui/StatusLed";
 import { TermTooltip } from "@/components/ui/TermTooltip";
@@ -32,10 +28,11 @@ import {
   CURRICULUM_TRACKS,
   LIVE_LABS,
   getAdjacentLabs,
-} from "@/content/labs-registry";
+} from "@/content/labs";
 import type { LabMetadata, LabTier, StationId } from "@/content/types";
 import { useLanguage } from "@/context/LanguageContext";
 import { useStationProgress } from "@/hooks/useStationProgress";
+import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 
 export interface LabWorkspaceProps {
@@ -52,69 +49,22 @@ function noopMarkExplored(): void {
   // Decoupled from embedded simulator interactions; lab completion is toggled manually.
 }
 
-function renderStationById(
+function renderDynamicStation(
   stationId: StationId,
-  isExplored: boolean,
-  markExplored: (id: StationId) => void
-): ReactElement {
-  switch (stationId) {
-    case "intro":
-      return (
-        <StationIntro
-          isExplored={isExplored}
-          markExplored={markExplored}
-          embedded
-        />
-      );
-    case "tokens":
-      return (
-        <StationTokens
-          embedded={true}
-          isExplored={isExplored}
-          markExplored={markExplored}
-        />
-      );
-    case "attention":
-      return (
-        <StationAttention
-          embedded={true}
-          isExplored={isExplored}
-          markExplored={markExplored}
-        />
-      );
-    case "temperature":
-      return (
-        <StationTemperature
-          embedded={true}
-          isExplored={isExplored}
-          markExplored={markExplored}
-        />
-      );
-    case "rag":
-      return (
-        <StationRag
-          embedded={true}
-          isExplored={isExplored}
-          markExplored={markExplored}
-        />
-      );
-    case "agent":
-      return (
-        <StationAgent
-          embedded={true}
-          isExplored={isExplored}
-          markExplored={markExplored}
-        />
-      );
-    case "production":
-      return (
-        <StationProduction
-          embedded={true}
-          isExplored={isExplored}
-          markExplored={markExplored}
-        />
-      );
+  isExplored: boolean
+): ReactElement | null {
+  const StationComponent = getStationComponent(stationId);
+  if (!StationComponent) {
+    return null;
   }
+
+  return (
+    <StationComponent
+      isExplored={isExplored}
+      markExplored={noopMarkExplored}
+      embedded
+    />
+  );
 }
 
 /**
@@ -425,7 +375,7 @@ export function LabWorkspace({ lab }: LabWorkspaceProps): ReactElement {
             </div>
           </div>
 
-          {renderStationById(lab.stationId, isLabExplored, noopMarkExplored)}
+          {renderDynamicStation(lab.stationId, isLabExplored)}
         </div>
 
         <section aria-labelledby="lab-block-03-heading" className="mt-4">
@@ -507,6 +457,61 @@ export function LabWorkspace({ lab }: LabWorkspaceProps): ReactElement {
           </div>
         </section>
 
+        {lab.externalBridge ? (
+          <section
+            aria-labelledby="lab-external-bridge-heading"
+            className="mt-8"
+          >
+            <HardwareCard
+              surface="paper"
+              shadow="sm"
+              headerLabel={lab.externalBridge.eyebrow[locale]}
+              headerRight={
+                <Boxes
+                  className="h-3.5 w-3.5 text-signal"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              }
+              bodyClassName="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="min-w-0 space-y-1.5">
+                <h2
+                  id="lab-external-bridge-heading"
+                  className="text-base font-bold tracking-tight text-ink sm:text-lg"
+                >
+                  {lab.externalBridge.title[locale]}
+                </h2>
+                <p className="max-w-[68ch] text-xs leading-relaxed text-muted sm:text-sm">
+                  {lab.externalBridge.description[locale]}
+                </p>
+              </div>
+
+              <a
+                href={lab.externalBridge.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  trackEvent("click_operations_bridge", { source: lab.slug })
+                }
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 border-[1.5px] border-frame bg-signal px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.06em] text-on-accent shadow-tactile transition-[transform,box-shadow,background-color] duration-100 hover:-translate-y-0.5 hover:bg-[#FF5E1A] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal"
+              >
+                <Boxes
+                  className="h-4 w-4 shrink-0"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <span>{lab.externalBridge.ctaLabel[locale]}</span>
+                <ArrowUpRight
+                  className="h-4 w-4 shrink-0"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              </a>
+            </HardwareCard>
+          </section>
+        ) : null}
+
         <section
           aria-labelledby="lab-completion-checkpoint"
           className="mt-8"
@@ -550,7 +555,16 @@ export function LabWorkspace({ lab }: LabWorkspaceProps): ReactElement {
 
             <button
               type="button"
-              onClick={() => toggleExplored(lab.stationId)}
+              onClick={() => {
+                if (!isLabExplored) {
+                  trackEvent("lab_completed", {
+                    lab_slug: lab.slug,
+                    lab_index: lab.index,
+                    locale,
+                  });
+                }
+                toggleExplored(lab.stationId);
+              }}
               aria-pressed={isLabExplored}
               className={cn(
                 "inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-2 border-[1.5px] border-frame px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.06em] transition-[transform,box-shadow,background-color,color] duration-100 hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal",
