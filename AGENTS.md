@@ -39,7 +39,7 @@ src/
 │   ├── globals.css           # Light/Dark Tactile Blueprint CSS tokens & dot grid
 │   ├── opengraph-image.tsx   # Root 1200x630 OG card
 │   ├── robots.ts / sitemap.ts
-│   ├── api/subscribe/route.ts # Newsletter capture (Resend / Buttondown / local fallback)
+│   ├── api/subscribe/route.ts # Newsletter capture (Resend / local fallback)
 │   └── labs/[slug]/
 │       ├── page.tsx          # SSG per-lab page + LearningResource JSON-LD
 │       └── opengraph-image.tsx # Per-lab 1200x630 OG card

@@ -53,27 +53,36 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
 
-  const resendApiKey = process.env.RESEND_API_KEY;
-  const resendAudienceId = process.env.RESEND_AUDIENCE_ID;
+  const resendApiKey = process.env.RESEND_API_KEY?.trim();
+  const resendAudienceId = process.env.RESEND_AUDIENCE_ID?.trim();
 
-  if (resendApiKey && resendAudienceId) {
+  if (resendApiKey) {
     try {
-      const response = await fetch(
-        `https://api.resend.com/audiences/${encodeURIComponent(resendAudienceId)}/contacts`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${resendApiKey}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            email: payload.email,
-            unsubscribed: false,
-          }),
-        }
-      );
+      const contactBody: {
+        email: string;
+        unsubscribed: boolean;
+        segments?: Array<{ id: string }>;
+      } = {
+        email: payload.email,
+        unsubscribed: false,
+      };
+
+      if (resendAudienceId) {
+        contactBody.segments = [{ id: resendAudienceId }];
+      }
+
+      const response = await fetch("https://api.resend.com/contacts", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(contactBody),
+      });
 
       if (!response.ok) {
+        const errorText = await response.text().catch(() => "");
+        console.error("[subscribe] Resend error:", response.status, errorText);
         return NextResponse.json(
           { ok: false, error: "provider_error" },
           { status: 502 }
@@ -81,42 +90,8 @@ export async function POST(request: Request): Promise<NextResponse> {
       }
 
       return NextResponse.json({ ok: true, provider: "resend" });
-    } catch {
-      return NextResponse.json(
-        { ok: false, error: "provider_error" },
-        { status: 502 }
-      );
-    }
-  }
-
-  const buttondownApiKey = process.env.BUTTONDOWN_API_KEY;
-
-  if (buttondownApiKey) {
-    try {
-      const response = await fetch(
-        "https://api.buttondown.com/v1/subscribers",
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Token ${buttondownApiKey}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            email_address: payload.email,
-            tags: [payload.locale],
-          }),
-        }
-      );
-
-      if (response.ok || response.status === 409) {
-        return NextResponse.json({ ok: true, provider: "buttondown" });
-      }
-
-      return NextResponse.json(
-        { ok: false, error: "provider_error" },
-        { status: 502 }
-      );
-    } catch {
+    } catch (error) {
+      console.error("[subscribe] Resend request failed:", error);
       return NextResponse.json(
         { ok: false, error: "provider_error" },
         { status: 502 }

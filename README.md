@@ -86,9 +86,8 @@ The footer dispatch form (`#newsletter` in `src/components/layout/Footer.tsx`) s
 
 Copy `.env.example` to `.env.local` to configure optional integrations:
 
-- **Resend Audiences:** set `RESEND_API_KEY` and `RESEND_AUDIENCE_ID`.
-- **Buttondown:** set `BUTTONDOWN_API_KEY` (used when Resend is not configured; HTTP `409` duplicate subscribers are treated as success).
-- **Local fallback:** if no provider keys are set, `/api/subscribe` validates the payload and returns `{ ok: true, provider: "local-pending" }` while `Footer.tsx` persists confirmation state in `localStorage`.
+- **Resend Contacts & Segments:** set `RESEND_API_KEY` (and optionally `RESEND_AUDIENCE_ID` as the Resend Segment ID).
+- **Local fallback:** if `RESEND_API_KEY` is not set, `/api/subscribe` validates the payload and returns `{ ok: true, provider: "local-pending" }` while `Footer.tsx` persists confirmation state in `localStorage`.
 - **Google Analytics 4:** set `NEXT_PUBLIC_GA_ID` (e.g. `G-XXXXXXXXXX`) to load `@next/third-parties/google` in `src/app/layout.tsx` and dispatch typed events from `src/lib/analytics.ts`.
 - **Companion Operations Bridge:** Labs `06` (`agent-tool-loops`) and `07` (`production-guardrails`), plus the footer quick-links column, link directly to the companion **Agent Chaos Lab** ([https://aiengoperations.vercel.app/](https://aiengoperations.vercel.app/)) for production agent chaos and resilience testing.
 
