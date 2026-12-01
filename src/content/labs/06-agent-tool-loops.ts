@@ -1,5 +1,4 @@
 import type { LabMetadata } from "@/content/types";
-import { OPERATIONS_URL } from "@/lib/site";
 
 export const lab06AgentToolLoops: LabMetadata = {
   slug: "agent-tool-loops",
@@ -31,6 +30,18 @@ export const lab06AgentToolLoops: LabMetadata = {
   },
   tier: "free",
   status: "live",
+  experiments: {
+    es: [
+      "Avanza paso a paso por el bucle del agente para inspeccionar el JSON enviado y recibido.",
+      "Dispara un fallo o parámetro inválido en la herramienta para observar cómo el estado acotado maneja el error.",
+      "Verifica el límite máximo de iteraciones de la máquina de estados para evitar ciclos infinitos en producción.",
+    ],
+    en: [
+      "Step through the agent loop turn by turn to inspect the structured JSON request and response payloads.",
+      "Trigger a tool error or invalid argument to see how the bounded state machine handles recovery.",
+      "Check the maximum iteration limit on the state machine to prevent infinite tool-calling loops.",
+    ],
+  },
   mechanism: {
     simpleTitle: {
       es: "En palabras simples",
@@ -118,8 +129,24 @@ export const lab06AgentToolLoops: LabMetadata = {
       es: "Ejecutor agéntico con límite de pasos y validación previa de argumentos",
       en: "Bounded agent step executor with schema validation and timeouts",
     },
-    language: "typescript",
-    codeSnippet: `export async function runBoundedAgentLoop(
+    snippets: {
+      python: `from typing import Literal, TypedDict
+
+class AgentResult(TypedDict):
+    status: Literal["ok", "budget_exceeded"]
+    steps: int
+
+async def run_bounded_agent_loop(goal: str, max_steps: int = 5) -> AgentResult:
+    for step in range(1, max_steps + 1):
+        action = await plan_next_step(goal, step)
+        if action.type == "final":
+            return {"status": "ok", "steps": step}
+        parsed_args = validate_tool_schema(action.tool_name, action.args)
+        await execute_tool_with_timeout(
+            action.tool_name, parsed_args, timeout_ms=3000
+        )
+    return {"status": "budget_exceeded", "steps": max_steps}`,
+      typescript: `export async function runBoundedAgentLoop(
   goal: string,
   maxSteps = 5
 ): Promise<{ status: "ok" | "budget_exceeded"; steps: number }> {
@@ -133,6 +160,7 @@ export const lab06AgentToolLoops: LabMetadata = {
   }
   return { status: "budget_exceeded", steps: maxSteps };
 }`,
+    },
     commonPitfalls: {
       es: [
         "Permitir bucles abiertos sin maxSteps ni circuit-breaker cuando una API externa devuelve 503 repetidamente.",
@@ -145,24 +173,5 @@ export const lab06AgentToolLoops: LabMetadata = {
         "Dumping raw 50 KB API payloads into agent memory instead of projecting minimal, schema-typed observation fields.",
       ],
     },
-  },
-  externalBridge: {
-    eyebrow: {
-      es: "SIMULADOR DE CAOS 3D",
-      en: "3D CHAOS SIMULATOR",
-    },
-    title: {
-      es: "¿Quieres ver esto rompiéndose en 3D?",
-      en: "Want to see this breaking in 3D?",
-    },
-    description: {
-      es: "Explora cómo fallan los loops agénticos, timeouts y colisiones de herramientas en un entorno interactivo 3D.",
-      en: "Explore how agent tool loops, timeouts, and tool collisions fail inside an interactive 3D environment.",
-    },
-    ctaLabel: {
-      es: "Abrir Agent Chaos Lab 3D",
-      en: "Open Agent Chaos Lab 3D",
-    },
-    href: OPERATIONS_URL,
   },
 };

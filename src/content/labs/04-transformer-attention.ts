@@ -30,6 +30,18 @@ export const lab04TransformerAttention: LabMetadata = {
   },
   tier: "free",
   status: "live",
+  experiments: {
+    es: [
+      "Selecciona una palabra ambigua como 'banco' y revisa qué pistas de contexto concentran mayor peso Q·K.",
+      "Activa la máscara causal para comprobar que cada token solo atiende a palabras anteriores y nunca futuras.",
+      "Alterna entre distintas frases de ejemplo para ver cómo cambian los pesos de atención y los Values.",
+    ],
+    en: [
+      "Click an ambiguous word like 'bank' to see which context clues receive the highest Q·K weight.",
+      "Enable the causal mask to verify that each token only attends to earlier words, never future ones.",
+      "Switch between sample sentences to observe how attention weights and blended Values shift with context.",
+    ],
+  },
   mechanism: {
     simpleTitle: {
       es: "En palabras simples",
@@ -117,8 +129,29 @@ export const lab04TransformerAttention: LabMetadata = {
       es: "Núcleo de atención escalada con máscara causal explícita",
       en: "Scaled dot-product kernel with explicit causal mask",
     },
-    language: "typescript",
-    codeSnippet: `export function scaledDotAttentionRow(
+    snippets: {
+      python: `import math
+from collections.abc import Sequence
+
+def scaled_dot_attention_row(
+    query: Sequence[float],
+    keys: Sequence[Sequence[float]],
+    query_idx: int,
+    causal: bool,
+) -> list[float]:
+    scale = math.sqrt(len(query))
+    scores = [
+        float("-inf")
+        if (causal and key_idx > query_idx)
+        else sum(q * k for q, k in zip(query, key)) / scale
+        for key_idx, key in enumerate(keys)
+    ]
+
+    max_score = max(s for s in scores if math.isfinite(s))
+    exps = [math.exp(s - max_score) if math.isfinite(s) else 0.0 for s in scores]
+    total = sum(exps)
+    return [e / total for e in exps]`,
+      typescript: `export function scaledDotAttentionRow(
   query: readonly number[],
   keys: readonly (readonly number[])[],
   queryIdx: number,
@@ -136,6 +169,7 @@ export const lab04TransformerAttention: LabMetadata = {
   const sum = exps.reduce((a, b) => a + b, 0);
   return exps.map((e) => e / sum);
 }`,
+    },
     commonPitfalls: {
       es: [
         "Olvidar el costo cuadrático O(N^2) al inyectar historial completo sin resumen, disparando la latencia Time-To-First-Token.",

@@ -30,6 +30,18 @@ export const lab05SearchAndRag: LabMetadata = {
   },
   tier: "free",
   status: "live",
+  experiments: {
+    es: [
+      "Desactiva la base de conocimiento para ver cómo el modelo inventa cifras de reembolso sin respaldo.",
+      "Busca un código exacto como ERR_409 en modo BM25 y compáralo frente a búsqueda solo vectorial.",
+      "Prueba una consulta con sinónimos en modo Híbrido RRF para observar cómo combina ambos rankings.",
+    ],
+    en: [
+      "Turn off the knowledge base to watch the model fabricate refund numbers without any grounded source.",
+      "Query an exact code like ERR_409 under BM25 mode and compare its recall against vector-only search.",
+      "Run a paraphrased query in Hybrid RRF mode to see how it fuses lexical and semantic rankings.",
+    ],
+  },
   mechanism: {
     simpleTitle: {
       es: "En palabras simples",
@@ -117,8 +129,22 @@ export const lab05SearchAndRag: LabMetadata = {
       es: "Fusión híbrida RRF en paralelo con umbral mínimo de evidencia",
       en: "Parallel hybrid RRF retriever with minimum evidence gate",
     },
-    language: "typescript",
-    codeSnippet: `export function fuseHybridRanks(
+    snippets: {
+      python: `from collections.abc import Sequence
+
+def fuse_hybrid_ranks(
+    lexical_ids: Sequence[str],
+    vector_ids: Sequence[str],
+    k: int = 60,
+) -> list[tuple[str, float]]:
+    scores: dict[str, float] = {}
+    for idx, doc_id in enumerate(lexical_ids):
+        scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + idx + 1)
+    for idx, doc_id in enumerate(vector_ids):
+        scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + idx + 1)
+
+    return sorted(scores.items(), key=lambda item: item[1], reverse=True)`,
+      typescript: `export function fuseHybridRanks(
   lexicalIds: readonly string[],
   vectorIds: readonly string[],
   k = 60
@@ -134,6 +160,7 @@ export const lab05SearchAndRag: LabMetadata = {
     .map(([id, rrfScore]) => ({ id, rrfScore }))
     .sort((a, b) => b.rrfScore - a.rrfScore);
 }`,
+    },
     commonPitfalls: {
       es: [
         "Cortar PDFs o manuales por tamaño fijo de caracteres rompiendo tablas, cláusulas o títulos de contexto.",

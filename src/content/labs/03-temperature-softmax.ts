@@ -30,6 +30,18 @@ export const lab03TemperatureSoftmax: LabMetadata = {
   },
   tier: "free",
   status: "live",
+  experiments: {
+    es: [
+      "Fija la temperatura en 0.0 y ejecuta varias muestras para comprobar que siempre gana el mismo token.",
+      "Sube la temperatura por encima de 1.0 y observa cómo la entropía aplana la curva de probabilidades.",
+      "Compara las palabras candidatas del top-k entre T = 0.2 y T = 1.4 para detectar saltos creativos.",
+    ],
+    en: [
+      "Set temperature to 0.0 and sample repeatedly to verify that the highest-logit token always wins.",
+      "Raise temperature above 1.0 and watch Shannon entropy flatten the probability distribution across candidates.",
+      "Compare top-k candidate probabilities between T = 0.2 and T = 1.4 to spot creative tail picks.",
+    ],
+  },
   mechanism: {
     simpleTitle: {
       es: "En palabras simples",
@@ -117,8 +129,25 @@ export const lab03TemperatureSoftmax: LabMetadata = {
       es: "Perfiles de decodificación determinística según contrato de tarea",
       en: "Task-typed decoding presets for deterministic production routes",
     },
-    language: "typescript",
-    codeSnippet: `export type InferenceProfile = "structured_json" | "grounded_rag" | "ideation";
+    snippets: {
+      python: `from typing import Literal, TypedDict
+
+InferenceProfile = Literal["structured_json", "grounded_rag", "ideation"]
+
+class DecodingConfig(TypedDict):
+    temperature: float
+    top_p: float
+    max_tokens: int
+
+def get_decoding_config(profile: InferenceProfile) -> DecodingConfig:
+    match profile:
+        case "structured_json":
+            return {"temperature": 0.0, "top_p": 1.0, "max_tokens": 512}
+        case "grounded_rag":
+            return {"temperature": 0.15, "top_p": 0.9, "max_tokens": 700}
+        case "ideation":
+            return {"temperature": 0.85, "top_p": 0.95, "max_tokens": 900}`,
+      typescript: `export type InferenceProfile = "structured_json" | "grounded_rag" | "ideation";
 
 export function getDecodingConfig(profile: InferenceProfile): {
   temperature: number;
@@ -134,6 +163,7 @@ export function getDecodingConfig(profile: InferenceProfile): {
       return { temperature: 0.85, topP: 0.95, maxTokens: 900 };
   }
 }`,
+    },
     commonPitfalls: {
       es: [
         "Usar temperature = 0.7 o 1.0 en extractores de JSON o clasificadores de intención, causando fallos intermitentes difíciles de reproducir.",

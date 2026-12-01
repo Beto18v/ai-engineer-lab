@@ -30,6 +30,18 @@ export const lab02TokensEmbeddings: LabMetadata = {
   },
   tier: "free",
   status: "live",
+  experiments: {
+    es: [
+      "Escribe una palabra técnica larga o identificador de código (ej. get_user_tokens) para ver cómo se divide en subpalabras.",
+      "Compara el conteo de tokens entre código fuente y lenguaje natural para medir su impacto en costo.",
+      "Prueba pares de conceptos cercanos y lejanos en el mapa 2D para contrastar su similitud coseno.",
+    ],
+    en: [
+      "Type a long technical term or code identifier (e.g., get_user_tokens) to see how it splits into subwords.",
+      "Compare token counts between source code and natural language to measure the impact on context cost.",
+      "Test closely related and unrelated concept pairs on the 2D map to contrast their cosine similarity.",
+    ],
+  },
   mechanism: {
     simpleTitle: {
       es: "En palabras simples",
@@ -117,8 +129,27 @@ export const lab02TokensEmbeddings: LabMetadata = {
       es: "Presupuesto estricto de ventana de contexto antes de inferencia",
       en: "Pre-flight context window budget guard in TypeScript",
     },
-    language: "typescript",
-    codeSnippet: `export function assertTokenBudget(
+    snippets: {
+      python: `import math
+
+def assert_token_budget(
+    system_prompt: str,
+    user_input: str,
+    max_context_tokens: int = 8192,
+    reserved_output_tokens: int = 1024,
+) -> dict[str, int]:
+    # UTF-8 conservative estimator (~3.4 chars/token multilingual)
+    total_chars = len(system_prompt) + len(user_input)
+    estimated_input_tokens = math.ceil(total_chars / 3.4)
+    limit = max_context_tokens - reserved_output_tokens
+
+    if estimated_input_tokens > limit:
+        raise ValueError(f"CONTEXT_OVERFLOW: {estimated_input_tokens} > {limit}")
+    return {
+        "estimated_input_tokens": estimated_input_tokens,
+        "remaining_budget": limit - estimated_input_tokens,
+    }`,
+      typescript: `export function assertTokenBudget(
   systemPrompt: string,
   userInput: string,
   maxContextTokens = 8192,
@@ -134,6 +165,7 @@ export const lab02TokensEmbeddings: LabMetadata = {
   }
   return { estimatedInputTokens, remainingBudget: limit - estimatedInputTokens };
 }`,
+    },
     commonPitfalls: {
       es: [
         "Contar palabras con split(' ') en lugar de tokens reales y truncar silenciosamente el final de instrucciones críticas.",

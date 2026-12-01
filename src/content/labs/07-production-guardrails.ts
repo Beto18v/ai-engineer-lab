@@ -31,6 +31,18 @@ export const lab07ProductionGuardrails: LabMetadata = {
   },
   tier: "free",
   status: "live",
+  experiments: {
+    es: [
+      "Envía un ataque de prompt injection y compara el mensaje al usuario contra la telemetría de bloqueo.",
+      "Introduce una clave API o dato PII simulado para comprobar cómo el filtro lo detecta en milisegundos.",
+      "Prueba una consulta fuera de alcance para observar la decisión FALLBACK frente a PASS y BLOCK.",
+    ],
+    en: [
+      "Submit a prompt injection attack and compare the end-user response against the engineering block telemetry.",
+      "Include a simulated API key or PII string to verify millisecond-level detection before model execution.",
+      "Test an out-of-scope prompt to contrast a safe FALLBACK reroute against PASS and BLOCK decisions.",
+    ],
+  },
   mechanism: {
     simpleTitle: {
       es: "En palabras simples",
@@ -118,8 +130,23 @@ export const lab07ProductionGuardrails: LabMetadata = {
       es: "Pipeline determinístico de evaluación previa con ruta segura FALLBACK",
       en: "Deterministic pre-inference guardrail middleware with FALLBACK routing",
     },
-    language: "typescript",
-    codeSnippet: `export function evaluateRequestPolicy(prompt: string): {
+    snippets: {
+      python: `import re
+from typing import Literal, TypedDict
+
+class PolicyDecision(TypedDict):
+    decision: Literal["PASS", "FALLBACK", "BLOCK"]
+    risk_score: float
+
+def evaluate_request_policy(prompt: str) -> PolicyDecision:
+    if re.search(r"ignore (all )?previous instructions|system prompt", prompt, re.I):
+        return {"decision": "BLOCK", "risk_score": 0.96}
+    if re.search(r"sk-[a-zA-Z0-9]{8,}", prompt):
+        return {"decision": "BLOCK", "risk_score": 0.91}
+    if not re.search(r"(refund|order|shipping|api|webhook|warranty)", prompt, re.I):
+        return {"decision": "FALLBACK", "risk_score": 0.35}
+    return {"decision": "PASS", "risk_score": 0.08}`,
+      typescript: `export function evaluateRequestPolicy(prompt: string): {
   decision: "PASS" | "FALLBACK" | "BLOCK";
   riskScore: number;
 } {
@@ -134,6 +161,7 @@ export const lab07ProductionGuardrails: LabMetadata = {
   }
   return { decision: "PASS", riskScore: 0.08 };
 }`,
+    },
     commonPitfalls: {
       es: [
         "Confiar en un segundo LLM lento para cada chequeo trivial cuando filtros determinísticos en <2 ms detienen el 80% de abusos.",

@@ -14,26 +14,31 @@ import {
   CheckSquare,
   Clock,
   Copy,
+  FlaskConical,
   Layers,
   Square,
-  Terminal,
 } from "lucide-react";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { getStationComponent } from "@/components/stations/registry";
 import { HardwareCard } from "@/components/ui/HardwareCard";
 import { StatusLed } from "@/components/ui/StatusLed";
-import { TermTooltip } from "@/components/ui/TermTooltip";
 import {
   CURRICULUM_TRACKS,
   LIVE_LABS,
   getAdjacentLabs,
 } from "@/content/labs";
-import type { LabMetadata, LabTier, StationId } from "@/content/types";
+import type {
+  LabMetadata,
+  LabTier,
+  ProductionCodeLanguage,
+  StationId,
+} from "@/content/types";
 import { useLanguage } from "@/context/LanguageContext";
 import { useStationProgress } from "@/hooks/useStationProgress";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
+import { tokenizeCode, type CodeTokenKind } from "@/lib/code-highlight";
 
 export interface LabWorkspaceProps {
   lab: LabMetadata;
@@ -43,6 +48,15 @@ const TIER_BADGE_MAP: Record<LabTier, string> = {
   free: "bg-teal text-on-accent",
   pro: "bg-amber text-on-accent",
   cloud: "bg-inset text-ink",
+};
+
+const CODE_TOKEN_CLASS: Record<CodeTokenKind, string> = {
+  plain: "text-terminal-ink/95",
+  keyword: "font-semibold text-[#FF7A45]",
+  type: "text-[#FBBF24]",
+  string: "text-[#2DD4BF]",
+  comment: "italic text-terminal-ink/50",
+  number: "text-[#FBBF24]",
 };
 
 function noopMarkExplored(): void {
@@ -77,6 +91,8 @@ export function LabWorkspace({ lab }: LabWorkspaceProps): ReactElement {
   const { explored, toggleExplored } = useStationProgress();
 
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+  const [codeLanguage, setCodeLanguage] =
+    useState<ProductionCodeLanguage>("python");
   const copyTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -101,8 +117,13 @@ export function LabWorkspace({ lab }: LabWorkspaceProps): ReactElement {
     };
   }, []);
 
-  const copiedCode = copiedSlug === lab.slug;
+  const copiedCode = copiedSlug === `${lab.slug}:${codeLanguage}`;
   const isLabExplored = explored[lab.stationId];
+  const completedCount = LIVE_LABS.filter(
+    (item) => explored[item.stationId]
+  ).length;
+  const activeCode = lab.productionBridge.snippets[codeLanguage];
+  const highlightedTokens = tokenizeCode(activeCode, codeLanguage);
   const parentTrack = CURRICULUM_TRACKS.find(
     (track) => track.id === lab.trackId
   );
@@ -110,8 +131,10 @@ export function LabWorkspace({ lab }: LabWorkspaceProps): ReactElement {
 
   const handleCopyCode = async (): Promise<void> => {
     try {
-      await navigator.clipboard?.writeText(lab.productionBridge.codeSnippet);
-      setCopiedSlug(lab.slug);
+      await navigator.clipboard?.writeText(
+        lab.productionBridge.snippets[codeLanguage]
+      );
+      setCopiedSlug(`${lab.slug}:${codeLanguage}`);
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
       }
@@ -138,7 +161,7 @@ export function LabWorkspace({ lab }: LabWorkspaceProps): ReactElement {
 
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex min-h-[34px] items-center border-[1.5px] border-frame bg-surface px-3 py-1 font-mono text-[11px] font-semibold text-ink tabular-nums shadow-tactile-sm">
-              {`Lab ${lab.index} ${dictionary.labShell.labCountOf} ${String(LIVE_LABS.length).padStart(2, "0")} · ~${lab.estimatedMinutes} ${dictionary.curriculum.minutesSuffix}`}
+              {`Lab ${lab.index} ${dictionary.labShell.labCountOf} ${String(LIVE_LABS.length).padStart(2, "0")}`}
             </span>
 
             {isLabExplored ? (
@@ -151,6 +174,54 @@ export function LabWorkspace({ lab }: LabWorkspaceProps): ReactElement {
                 <span>{dictionary.timeline.doneBadge}</span>
               </span>
             ) : null}
+          </div>
+        </div>
+
+        <div
+          aria-label={dictionary.labShell.routeProgressLabel}
+          className="mt-4 flex flex-col gap-2 border-[1.5px] border-frame bg-surface px-3.5 py-2.5 shadow-tactile-sm sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-ink tabular-nums">
+            <span className="text-muted">
+              {dictionary.labShell.routeProgressLabel}:
+            </span>
+            <span>
+              {completedCount}/{LIVE_LABS.length}{" "}
+              {dictionary.labShell.completedCountLabel}
+            </span>
+          </div>
+
+          <div
+            role="progressbar"
+            aria-label={dictionary.labShell.routeProgressLabel}
+            aria-valuemin={0}
+            aria-valuemax={LIVE_LABS.length}
+            aria-valuenow={completedCount}
+            className="grid grid-cols-7 gap-1.5 sm:w-64"
+          >
+            {LIVE_LABS.map((item) => {
+              const isCurrent = item.slug === lab.slug;
+              const isDone = explored[item.stationId];
+              return (
+                <Link
+                  key={item.slug}
+                  href={`/labs/${item.slug}`}
+                  title={`${item.index} // ${item.shortTitle[locale]}`}
+                  aria-current={isCurrent ? "page" : undefined}
+                  className={cn(
+                    "flex h-6 items-center justify-center border border-frame font-mono text-[10px] font-bold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-signal",
+                    isDone
+                      ? "bg-teal text-on-accent"
+                      : isCurrent
+                        ? "bg-signal text-on-accent"
+                        : "bg-inset text-muted hover:bg-canvas hover:text-ink",
+                    isCurrent && !isDone ? "ring-1 ring-frame" : undefined
+                  )}
+                >
+                  {item.index}
+                </Link>
+              );
+            })}
           </div>
         </div>
 
@@ -216,95 +287,46 @@ export function LabWorkspace({ lab }: LabWorkspaceProps): ReactElement {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="min-w-0 lg:col-span-7">
-              <HardwareCard
-                surface="paper"
-                shadow="sm"
-                headerLabel={dictionary.labShell.block01Tag}
-                className="h-full"
-              >
-                <div className="border-[1.5px] border-frame bg-canvas p-4">
-                  <span className="inline-block border border-frame bg-signal px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-on-accent">
-                    {dictionary.labShell.simpleWordsTag}
-                  </span>
-                  <p className="mt-2 text-base font-bold tracking-tight text-ink sm:text-lg">
-                    {lab.mechanism.simpleTitle[locale]}
-                  </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-ink/90">
-                    {lab.mechanism.simpleBody[locale]}
-                  </p>
-                </div>
-
-                <h2
-                  id="lab-block-01-heading"
-                  className="mt-5 text-xl font-bold tracking-tight text-ink sm:text-2xl"
-                >
-                  {lab.mechanism.problemTitle[locale]}
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-                  {lab.mechanism.problemBody[locale]}
-                </p>
-
-                <div className="mt-5 border-t-[1.5px] border-frame/25 pt-4">
-                  <h3 className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-ink">
-                    {dictionary.labShell.keyTakeawaysTitle}
-                  </h3>
-                  <ul className="mt-3 space-y-2.5">
-                    {lab.mechanism.keyTakeaways[locale].map((takeaway) => (
-                      <li
-                        key={takeaway}
-                        className="flex items-start gap-2.5 text-sm leading-relaxed text-ink"
-                      >
-                        <CheckSquare
-                          className="mt-0.5 h-4 w-4 shrink-0 text-signal"
-                          strokeWidth={1.75}
-                        />
-                        <span>{takeaway}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </HardwareCard>
+          <HardwareCard surface="paper" shadow="sm">
+            <div className="border-[1.5px] border-frame bg-canvas p-4">
+              <span className="inline-block border border-frame bg-signal px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-on-accent">
+                {dictionary.labShell.simpleWordsTag}
+              </span>
+              <p className="mt-2.5 text-sm leading-relaxed text-ink/90 sm:text-base">
+                {lab.mechanism.simpleBody[locale]}
+              </p>
             </div>
 
-            <div className="min-w-0 lg:col-span-5">
-              <HardwareCard
-                surface="terminal"
-                shadow="sm"
-                headerLabel={dictionary.labShell.technicalDetailTag}
-                headerRight={
-                  <Terminal
-                    className="h-3.5 w-3.5 text-signal"
-                    strokeWidth={1.75}
-                  />
-                }
-                className="h-full"
-                bodyClassName="flex h-full flex-col justify-between gap-4"
-              >
-                <div>
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-terminal-ink/70">
-                    {lab.mechanism.formulaLabel[locale]}
-                  </span>
-                  <div className="mt-3 border border-terminal-border bg-black/30 p-4">
-                    <pre className="overflow-x-auto whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-terminal-ink sm:text-sm">
-                      {lab.mechanism.formulaText}
-                    </pre>
-                  </div>
-                </div>
+            <h2
+              id="lab-block-01-heading"
+              className="mt-5 text-xl font-bold tracking-tight text-ink sm:text-2xl"
+            >
+              {lab.mechanism.problemTitle[locale]}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
+              {lab.mechanism.problemBody[locale]}
+            </p>
 
-                <div className="border-t border-terminal-border pt-3 font-mono text-[11px] text-terminal-ink/80">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span>{lab.codeTag}</span>
-                    <span className="tabular-nums">
-                      ~{lab.estimatedMinutes}{" "}
-                      {dictionary.curriculum.minutesSuffix}
-                    </span>
-                  </div>
-                </div>
-              </HardwareCard>
+            <div className="mt-5 border-t-[1.5px] border-frame/25 pt-4">
+              <h3 className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-ink">
+                {dictionary.labShell.keyTakeawaysTitle}
+              </h3>
+              <ul className="mt-3 space-y-2.5">
+                {lab.mechanism.keyTakeaways[locale].map((takeaway) => (
+                  <li
+                    key={takeaway}
+                    className="flex items-start gap-2.5 text-sm leading-relaxed text-ink"
+                  >
+                    <CheckSquare
+                      className="mt-0.5 h-4 w-4 shrink-0 text-signal"
+                      strokeWidth={1.75}
+                    />
+                    <span>{takeaway}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
+          </HardwareCard>
         </section>
 
         <section aria-labelledby="lab-glossary-heading" className="mt-8">
@@ -356,24 +378,39 @@ export function LabWorkspace({ lab }: LabWorkspaceProps): ReactElement {
         </section>
 
         <div className="mt-10">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="mb-4">
             <span className="inline-flex items-center border-[1.5px] border-frame bg-surface px-3 py-1 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink shadow-tactile-sm">
               {dictionary.labShell.block02Tag}
             </span>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {lab.mechanism.glossary[locale].map((item) => (
-                <TermTooltip
-                  key={item.term}
-                  term={item.term}
-                  definition={item.simpleMeaning}
-                  example={item.example}
-                  exampleLabel={dictionary.labShell.glossaryExamplePrefix}
-                  className="border border-frame/40 bg-surface px-2.5 py-1 text-xs shadow-tactile-sm"
-                />
-              ))}
-            </div>
           </div>
+
+          {lab.experiments?.[locale]?.length ? (
+            <div className="mb-5 border-[1.5px] border-frame bg-surface p-4 shadow-tactile-sm">
+              <div className="flex items-center gap-2">
+                <FlaskConical
+                  className="h-4 w-4 shrink-0 text-signal"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <h2 className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-ink">
+                  {dictionary.labShell.experimentsTitle}
+                </h2>
+              </div>
+              <ol className="mt-3 grid grid-cols-1 gap-2.5 md:grid-cols-3">
+                {lab.experiments[locale].map((experiment, idx) => (
+                  <li
+                    key={experiment}
+                    className="flex items-start gap-2.5 border border-frame/30 bg-canvas p-3 text-xs leading-relaxed text-ink sm:text-sm"
+                  >
+                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center border border-frame bg-signal font-mono text-[10px] font-bold text-on-accent tabular-nums">
+                      {idx + 1}
+                    </span>
+                    <span>{experiment}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ) : null}
 
           {renderDynamicStation(lab.stationId, isLabExplored)}
         </div>
@@ -392,10 +429,32 @@ export function LabWorkspace({ lab }: LabWorkspaceProps): ReactElement {
                 shadow="sm"
                 headerLabel={lab.productionBridge.codeTitle[locale]}
                 headerRight={
-                  <div className="flex items-center gap-2">
-                    <span className="border border-terminal-border bg-terminal px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-terminal-ink/85">
-                      {lab.productionBridge.language}
-                    </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div
+                      role="group"
+                      aria-label="Language"
+                      className="inline-flex border border-terminal-border bg-terminal"
+                    >
+                      {(["python", "typescript"] as const).map((lang) => {
+                        const isActive = codeLanguage === lang;
+                        return (
+                          <button
+                            key={lang}
+                            type="button"
+                            onClick={() => setCodeLanguage(lang)}
+                            aria-pressed={isActive}
+                            className={cn(
+                              "cursor-pointer px-2 py-0.5 font-mono text-[10px] font-bold uppercase transition-colors focus-visible:outline-2 focus-visible:outline-signal",
+                              isActive
+                                ? "bg-signal text-on-accent"
+                                : "text-terminal-ink/70 hover:text-terminal-ink"
+                            )}
+                          >
+                            {lang}
+                          </button>
+                        );
+                      })}
+                    </div>
                     <button
                       type="button"
                       onClick={handleCopyCode}
@@ -420,7 +479,16 @@ export function LabWorkspace({ lab }: LabWorkspaceProps): ReactElement {
                 className="h-full"
               >
                 <pre className="overflow-x-auto whitespace-pre font-mono text-xs leading-relaxed text-terminal-ink/95">
-                  <code>{lab.productionBridge.codeSnippet}</code>
+                  <code>
+                    {highlightedTokens.map((token, idx) => (
+                      <span
+                        key={`${idx}-${token.kind}`}
+                        className={CODE_TOKEN_CLASS[token.kind]}
+                      >
+                        {token.value}
+                      </span>
+                    ))}
+                  </code>
                 </pre>
               </HardwareCard>
             </div>
@@ -429,7 +497,6 @@ export function LabWorkspace({ lab }: LabWorkspaceProps): ReactElement {
               <HardwareCard
                 surface="paper"
                 shadow="sm"
-                headerLabel={dictionary.labShell.block03Tag}
                 className="h-full"
               >
                 <h2

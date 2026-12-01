@@ -8,7 +8,7 @@
 - **Mission:** Zero-to-production interactive AI engineering curriculum teaching how LLMs, search, agents, and guardrails actually work through deterministic 60fps browser simulations, built to scale into weekly labs and future PRO / Cloud tracks.
 - **Ecosystem Bridges:**
   - **Author & Portfolio:** **Nicolás Valenzuela** (`https://nival.is-a.dev`) — discreet attribution in Footer and structured metadata.
-  - **Companion 3D Suite:** **Agent Chaos Lab** (`https://aiengoperations.vercel.app/`) — contextual bridges from Agent & Guardrails labs (`06`, `07`) and Footer quick links.
+  - **Companion 3D Suite:** **Agent Chaos Lab** (`https://aiengoperations.vercel.app/chaos`) — contextual bridge at the end of the path (Lab `07`) and Footer quick links.
 
 ---
 

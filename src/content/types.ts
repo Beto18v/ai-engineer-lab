@@ -83,10 +83,11 @@ export interface LabMechanismBlock {
   keyTakeaways: Record<Locale, readonly string[]>;
 }
 
+export type ProductionCodeLanguage = "python" | "typescript";
+
 export interface LabProductionBridgeBlock {
   codeTitle: LocalizedText;
-  language: "typescript" | "json";
-  codeSnippet: string;
+  snippets: Record<ProductionCodeLanguage, string>;
   commonPitfalls: Record<Locale, readonly string[]>;
 }
 
@@ -113,6 +114,7 @@ export interface LabMetadata {
   concepts: Record<Locale, readonly string[]>;
   tier: LabTier;
   status: LabStatus;
+  experiments?: Record<Locale, readonly string[]>;
   mechanism: LabMechanismBlock;
   productionBridge: LabProductionBridgeBlock;
   externalBridge?: LabExternalBridge;
@@ -250,6 +252,9 @@ export interface UiDictionary {
     glossaryTitle: string;
     glossaryExamplePrefix: string;
     technicalDetailTag: string;
+    experimentsTitle: string;
+    routeProgressLabel: string;
+    completedCountLabel: string;
   };
   newsletter: {
     eyebrow: string;
